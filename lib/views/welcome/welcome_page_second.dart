@@ -64,7 +64,7 @@ class WelcomePageSecond extends StatelessWidget {
                           Container(
                             margin: const EdgeInsets.only(top: 21),
                             child: Text(
-                              'Recevez des nitifications pour participer aux actions de nettoyage.',
+                              'Recevez des notifications pour participer aux actions de nettoyage.',
                               style: GoogleFonts.roboto(
                                   color: Colors.black,
                                   fontSize: 14,
