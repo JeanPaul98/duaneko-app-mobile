@@ -1,4 +1,4 @@
-import 'package:duaneko/constants/constants.dart';
+import 'package:duaneko_2/constants/constants.dart';
 import 'package:flutter/material.dart';
 
 Widget InputField(String hinText, TextEditingController controller) {

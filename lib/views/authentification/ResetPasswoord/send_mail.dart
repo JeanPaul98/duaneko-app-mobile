@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:duaneko/views/authentification/ResetPasswoord/code_verification.dart';
+import 'package:duaneko_2/views/authentification/ResetPasswoord/code_verification.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:quickalert/models/quickalert_type.dart';

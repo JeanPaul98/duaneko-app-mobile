@@ -1,5 +1,5 @@
-import 'package:duaneko/views/welcome/sign_in_or_up.dart';
-import 'package:duaneko/views/welcome/welcome_page_second.dart';
+import 'package:duaneko_2/views/welcome/sign_in_or_up.dart';
+import 'package:duaneko_2/views/welcome/welcome_page_second.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';

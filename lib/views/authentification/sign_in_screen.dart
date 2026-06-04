@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:duaneko/views/authentification/ResetPasswoord/send_mail.dart';
-import 'package:duaneko/constants/endpoints.dart';
-import 'package:duaneko/views/authentification/sign_up_screen.dart';
-import 'package:duaneko/views/home_screen.dart';
+import 'package:duaneko_2/views/authentification/ResetPasswoord/send_mail.dart';
+import 'package:duaneko_2/constants/endpoints.dart';
+import 'package:duaneko_2/views/authentification/sign_up_screen.dart';
+import 'package:duaneko_2/views/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';

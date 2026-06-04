@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:duaneko/views/actu/actu_screen.dart';
+import 'package:duaneko_2/views/actu/actu_screen.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';

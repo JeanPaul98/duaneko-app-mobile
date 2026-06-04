@@ -1,6 +1,6 @@
-import 'package:duaneko/views/welcome/sign_in_or_up.dart';
-import 'package:duaneko/views/welcome/welcome_page_first.dart';
-import 'package:duaneko/views/welcome/welcome_page_third.dart';
+import 'package:duaneko_2/views/welcome/sign_in_or_up.dart';
+import 'package:duaneko_2/views/welcome/welcome_page_first.dart';
+import 'package:duaneko_2/views/welcome/welcome_page_third.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';

@@ -1,4 +1,4 @@
-import 'package:duaneko/views/actu/detail_maps_screen.dart';
+import 'package:duaneko_2/views/actu/detail_maps_screen.dart';
 import 'package:get/get.dart';
 import '../views/authentification/sign_in_screen.dart';
 import '../views/authentification/sign_up_screen.dart';

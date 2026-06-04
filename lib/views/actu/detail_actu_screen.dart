@@ -1,5 +1,5 @@
-import 'package:duaneko/models/report.dart';
-import 'package:duaneko/views/actu/detail_maps_screen.dart';
+import 'package:duaneko_2/models/report.dart';
+import 'package:duaneko_2/views/actu/detail_maps_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:google_fonts/google_fonts.dart';

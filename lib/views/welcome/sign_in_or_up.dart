@@ -1,4 +1,4 @@
-import 'package:duaneko/views/authentification/sign_in_screen.dart';
+import 'package:duaneko_2/views/authentification/sign_in_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';

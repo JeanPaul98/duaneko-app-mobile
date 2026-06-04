@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:duaneko/views/authentification/ResetPasswoord/reset_password_screen.dart';
+import 'package:duaneko_2/views/authentification/ResetPasswoord/reset_password_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:quickalert/quickalert.dart';
