@@ -18,7 +18,7 @@ class DetailActuScreen extends StatefulWidget {
 class _DetailActuScreenState extends State<DetailActuScreen> {
   String? place;
 
-  getPosition() async {
+  Future<void> getPosition() async {
     List<Placemark> placemarks = await placemarkFromCoordinates(
         widget.report['latitude'], widget.report['longitude']);
     setState(() {

@@ -119,7 +119,7 @@ class WelcomePageSecond extends StatelessWidget {
                                             const Color(0xFFF9F9FB),
                                         side: const BorderSide(
                                             width: 1,
-                                            color: const Color(0xFFA6B3B4)),
+                                            color: Color(0xFFA6B3B4)),
                                         padding: const EdgeInsets.all(13.0),
                                         shape: RoundedRectangleBorder(
                                             borderRadius:

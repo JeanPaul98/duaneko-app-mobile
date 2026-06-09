@@ -33,7 +33,7 @@ class _ActuScreenState extends State<ActuScreen> {
         reports = res.data['reports'] as List;
         print(reports);
       });
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       print(e);
     }
     return null;
@@ -48,7 +48,7 @@ class _ActuScreenState extends State<ActuScreen> {
         "${Endpoints.baseUrl}/auth/me",
       );
       print(response.statusCode);
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       print('Erreur:${e.response!.data}');
     }
   }

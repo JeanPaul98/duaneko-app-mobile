@@ -13,7 +13,7 @@ import 'dart:core';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingScreen extends StatefulWidget {
-  const SettingScreen({Key? key}) : super(key: key);
+  const SettingScreen({super.key});
 
   @override
   State<SettingScreen> createState() => _SettingScreenState();
@@ -37,7 +37,7 @@ class _SettingScreenState extends State<SettingScreen> {
                 'Content-type': 'application/json',
                 'Accept': 'application/json',
               }));
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       print('Erreur:$e');
     }
   }
@@ -56,7 +56,7 @@ class _SettingScreenState extends State<SettingScreen> {
 
         print(userInfo);
       });
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       print('Erreur:${e.response!.data}');
     }
   }

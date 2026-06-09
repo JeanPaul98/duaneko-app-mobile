@@ -121,7 +121,7 @@ class _fomulaire_connexionState extends State<fomulaire_connexion> {
     sharedPreferences = await SharedPreferences.getInstance();
   }
 
-  signUp() async {
+  Future<void> signUp() async {
     showDialog(
         context: context,
         builder: (context) {
@@ -167,7 +167,7 @@ class _fomulaire_connexionState extends State<fomulaire_connexion> {
         ));
         print(response.data['message']);
       }
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       print('Erreur:$e');
     }
   }
@@ -389,7 +389,7 @@ class _fomulaire_connexionState extends State<fomulaire_connexion> {
           // print(response.data['access_token']);
         }
       }
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       print('Erreur:${e.response!.data}');
     }
   }

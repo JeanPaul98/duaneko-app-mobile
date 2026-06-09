@@ -49,7 +49,7 @@ class _StatistiquesScreenState extends State<StatistiquesScreen> {
       setState(() {
         reports = res.data['reports'] as List;
       });
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       print(e);
     }
     return null;
@@ -66,7 +66,7 @@ class _StatistiquesScreenState extends State<StatistiquesScreen> {
         reportsUsers = res.data['reports'] as List;
         print(reportsUsers);
       });
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       print(e);
     }
     return null;
@@ -82,7 +82,7 @@ class _StatistiquesScreenState extends State<StatistiquesScreen> {
       setState(() {
         reportsStateUser = res.data['reports'] as List;
       });
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       print(e);
     }
     return null;
@@ -98,7 +98,7 @@ class _StatistiquesScreenState extends State<StatistiquesScreen> {
       setState(() {
         reportsState = res.data['reports'] as List;
       });
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       print(e);
     }
     return null;

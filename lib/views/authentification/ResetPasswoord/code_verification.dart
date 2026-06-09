@@ -29,7 +29,7 @@ class _CodeVerificationState extends State<CodeVerification> {
     );
   }
 
-  sendCode() async {
+  Future<void> sendCode() async {
     showDialog(
         context: context,
         builder: (context) {
@@ -64,7 +64,7 @@ class _CodeVerificationState extends State<CodeVerification> {
         Navigator.of(context).pop();
         showAlertError();
       }
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       print('Erreur:$e');
     }
   }

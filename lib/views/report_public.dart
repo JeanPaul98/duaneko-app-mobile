@@ -17,7 +17,7 @@ import '../constants/endpoints.dart';
 
 class ReportPublic extends StatefulWidget {
   // final myToken;
-  const ReportPublic({Key? key}) : super(key: key);
+  const ReportPublic({super.key});
 
   @override
   State<ReportPublic> createState() => _ReportPublicState();
@@ -46,12 +46,12 @@ class _ReportPublicState extends State<ReportPublic> {
   String token = '';
   String? user_id;
 
-  _permission() async {
+  Future<void> _permission() async {
     LocationPermission permission;
     permission = await Geolocator.requestPermission();
   }
 
-  _getCurrentLocation() {
+  void _getCurrentLocation() {
     _permission();
     Geolocator.getCurrentPosition(
             desiredAccuracy: LocationAccuracy.best,
@@ -66,7 +66,7 @@ class _ReportPublicState extends State<ReportPublic> {
     });
   }
 
-  _getAddressFromLatLng() async {
+  Future<void> _getAddressFromLatLng() async {
     try {
       List<Placemark> placemarks = await placemarkFromCoordinates(
           _currentPosition!.latitude, _currentPosition!.longitude);
@@ -132,7 +132,7 @@ class _ReportPublicState extends State<ReportPublic> {
     );
   }
 
-  clean() {
+  void clean() {
     setState(() {
       _descriptionController.clear();
       _image = null;
@@ -140,7 +140,7 @@ class _ReportPublicState extends State<ReportPublic> {
     });
   }
 
-  storeData() async {
+  Future<void> storeData() async {
     final dio = Dio();
     _getCurrentLocation();
     String filename = _image!.path.split('/').last;
@@ -164,7 +164,7 @@ class _ReportPublicState extends State<ReportPublic> {
     print(response);
   }
 
-  storeDataVisible() async {
+  Future<void> storeDataVisible() async {
     final dio = Dio();
     _getCurrentLocation();
     Map<String, dynamic> jwtDecodeToken = Jwt.parseJwt(token);
@@ -183,7 +183,7 @@ class _ReportPublicState extends State<ReportPublic> {
     dio.options.headers["Authorization"] = "Bearer $token";
 
     Response response = await dio.post(
-        "${Endpoints.baseUrl}/auth/reports/${user_id}",
+        "${Endpoints.baseUrl}/auth/reports/$user_id",
         data: formData,
         options: Options(headers: {'Content-Type': 'multipart/form-data'}));
 
@@ -196,13 +196,13 @@ class _ReportPublicState extends State<ReportPublic> {
   void getUserConnect() async {
     final dio = Dio();
 
-    dio.options.headers["Authorization"] = "Bearer " + token;
+    dio.options.headers["Authorization"] = "Bearer $token";
     try {
       Response response = await dio.get(
         "${Endpoints.baseUrl}/auth/me",
       );
       print(response.statusCode);
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       print('Erreur:${e.response!.data}');
     }
   }
@@ -214,9 +214,7 @@ class _ReportPublicState extends State<ReportPublic> {
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
       sharedPreferences = await SharedPreferences.getInstance();
       token = sharedPreferences!.getString('access_token')!;
-      if (token != null) {
-        getUserConnect();
-      }
+      getUserConnect();
     });
 
     _getCurrentLocation();

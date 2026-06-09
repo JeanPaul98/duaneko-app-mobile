@@ -19,10 +19,10 @@ void main() async {
 
 class MyApp extends StatelessWidget {
   final token;
-  MyApp({
+  const MyApp({
     @required this.token,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {

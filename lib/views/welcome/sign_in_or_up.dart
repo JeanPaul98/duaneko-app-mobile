@@ -24,7 +24,7 @@ class SignInOrUp extends StatelessWidget {
                       image: const AssetImage('assets/images/forest.jpg'),
                       fit: BoxFit.cover,
                       colorFilter: ColorFilter.mode(
-                          Colors.black.withOpacity(0.6), BlendMode.darken),
+                          Colors.black.withValues(alpha: 0.6), BlendMode.darken),
                     )),
                   ),
                   Positioned(

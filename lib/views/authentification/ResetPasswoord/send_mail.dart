@@ -40,7 +40,7 @@ class _SendMailState extends State<SendMail> {
     );
   }
 
-  sendMail() async {
+  Future<void> sendMail() async {
     showDialog(
         context: context,
         builder: (context) {
@@ -69,7 +69,7 @@ class _SendMailState extends State<SendMail> {
         Navigator.of(context).pop();
         showAlertError();
       }
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       print('Erreur:$e');
     }
   }

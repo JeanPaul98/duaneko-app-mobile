@@ -41,7 +41,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     );
   }
 
-  changePassword() async {
+  Future<void> changePassword() async {
     showDialog(
         context: context,
         builder: (context) {
@@ -73,7 +73,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       } else {
         Navigator.of(context).pop();
       }
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       print('Erreur:$e');
     }
   }

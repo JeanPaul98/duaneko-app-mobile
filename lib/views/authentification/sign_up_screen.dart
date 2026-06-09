@@ -116,7 +116,7 @@ class _formulaire_inscriptionState extends State<formulaire_inscription> {
     );
   }
 
-  signUp() async {
+  Future<void> signUp() async {
     final dio = Dio();
     try {
       var response = await dio.post('${Endpoints.baseUrl}/auth/register',
@@ -144,7 +144,7 @@ class _formulaire_inscriptionState extends State<formulaire_inscription> {
       } else {
         Navigator.of(context).pop();
       }
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       print('Erreur:$e');
     }
   }

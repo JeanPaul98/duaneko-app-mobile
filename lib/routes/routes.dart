@@ -8,7 +8,7 @@ import '../views/welcome/welcome_page_first.dart';
 import '../views/welcome/welcome_page_second.dart';
 import '../views/welcome/welcome_page_third.dart';
 
-appRoutes() => [
+List<GetPage<dynamic>> appRoutes() => [
       GetPage(name: '/home1', page: () => const WelcomePageFirst()),
       GetPage(name: '/home2', page: () => const WelcomePageSecond()),
       GetPage(name: '/home3', page: () => const WelcomePageSecond()),
