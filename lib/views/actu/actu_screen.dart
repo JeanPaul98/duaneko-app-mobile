@@ -23,7 +23,7 @@ class _ActuScreenState extends State<ActuScreen> {
     final dio = Dio();
     dio.options.headers["Authorization"] = "Bearer $token";
     try {
-      var res = await dio.get('${Endpoints.baseUrl}/auth/reports',
+      var res = await dio.get('${Endpoints.baseUrl}/auth/reports/all',
           options: Options(
             responseType: ResponseType.json,
             method: "GET",

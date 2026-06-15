@@ -1,4 +1,3 @@
-import 'package:duaneko_2/models/report.dart';
 import 'package:duaneko_2/views/actu/detail_maps_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';

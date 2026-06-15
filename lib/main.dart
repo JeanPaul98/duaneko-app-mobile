@@ -1,12 +1,8 @@
-import 'package:duaneko_2/views/report_public.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'color_schemes.g.dart';
 import 'routes/routes.dart';
-import 'views/authentification/sign_in_screen.dart';
-import 'views/home_screen.dart';
 
 
 void main() async {

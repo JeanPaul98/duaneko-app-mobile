@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'actu/actu_screen.dart';
-import 'actu/detail_actu_screen.dart';
 
 import 'report_public.dart';
 import 'setting_screen.dart';

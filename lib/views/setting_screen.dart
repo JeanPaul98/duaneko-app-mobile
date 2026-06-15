@@ -1,5 +1,3 @@
-import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:duaneko_2/constants/constants.dart';
@@ -7,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/endpoints.dart';
 import 'authentification/sign_in_screen.dart';
-import 'profile/notification_screen.dart';
 import 'profile/statistiques_screen.dart';
 import 'dart:core';
 import 'package:shared_preferences/shared_preferences.dart';
