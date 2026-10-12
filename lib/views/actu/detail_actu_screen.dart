@@ -1,14 +1,17 @@
-import 'package:duaneko_2/views/actu/detail_maps_screen.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:geocoding/geocoding.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../constants/endpoints.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/app_widgets.dart';
+import 'detail_maps_screen.dart';
 
 class DetailActuScreen extends StatefulWidget {
-  DetailActuScreen({super.key, required this.report});
+  const DetailActuScreen({super.key, required this.report});
 
-  Map<String, dynamic> report = <String, dynamic>{};
+  final Map<String, dynamic> report;
 
   @override
   State<DetailActuScreen> createState() => _DetailActuScreenState();
@@ -16,6 +19,7 @@ class DetailActuScreen extends StatefulWidget {
 
 class _DetailActuScreenState extends State<DetailActuScreen> {
   String? place;
+  bool _collapsed = false;
 
   double? _toDouble(dynamic value) {
     if (value is num) return value.toDouble();
@@ -29,137 +33,208 @@ class _DetailActuScreenState extends State<DetailActuScreen> {
     if (latitude == null || longitude == null) return;
 
     try {
-      List<Placemark> placemarks =
-          await placemarkFromCoordinates(latitude, longitude);
+      List<Placemark> placemarks = await placemarkFromCoordinates(
+        latitude,
+        longitude,
+      );
       if (!mounted || placemarks.isEmpty) return;
       setState(() {
         place = placemarks.first.locality;
       });
     } catch (_) {
-      // Géocodage indisponible : on garde "..."
+      // Géocodage indisponible : on garde "…"
     }
-    // print(place);
   }
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     getPosition();
-
-    // print(getPosition());
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Detail'),
-      ),
-      body: Column(
-        children: [
-          Container(
-            width: double.infinity,
-            height: 220,
-            decoration: BoxDecoration(
-              image: DecorationImage(
-                fit: BoxFit.cover,
-                image: NetworkImage(
-                  "${Endpoints.baseUrl}/image/" + widget.report['image'],
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final report = widget.report;
+    final description = (report['description'] ?? '').toString().trim();
+    final hasPosition =
+        _toDouble(report['latitude']) != null &&
+        _toDouble(report['longitude']) != null;
+
+    // Icônes claires tant que la photo est visible, sombres une fois la barre
+    // repliée sur fond clair (ou claires en thème sombre).
+    final lightIcons = !_collapsed || theme.brightness == Brightness.dark;
+
+    final overlayStyle = SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: lightIcons ? Brightness.light : Brightness.dark,
+      statusBarBrightness: lightIcons ? Brightness.dark : Brightness.light,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarIconBrightness: theme.brightness == Brightness.dark
+          ? Brightness.light
+          : Brightness.dark,
+    );
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overlayStyle,
+      child: Scaffold(
+        body: NotificationListener<ScrollNotification>(
+          onNotification: (n) {
+            if (n.metrics.axis != Axis.vertical) return false;
+            final collapsed =
+                n.metrics.pixels >
+                320 - kToolbarHeight - MediaQuery.of(context).padding.top - 24;
+            if (collapsed != _collapsed) setState(() => _collapsed = collapsed);
+            return false;
+          },
+          child: CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                systemOverlayStyle: overlayStyle,
+                expandedHeight: 320,
+                pinned: true,
+                backgroundColor: scheme.surface,
+                leading: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: CircleAvatar(
+                    backgroundColor: Colors.black.withValues(alpha: 0.45),
+                    child: IconButton(
+                      onPressed: () => Navigator.maybePop(context),
+                      icon: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+                flexibleSpace: FlexibleSpaceBar(
+                  background: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      CachedNetworkImage(
+                        imageUrl:
+                            '${Endpoints.baseUrl}/image/${report['image']}',
+                        fit: BoxFit.cover,
+                        placeholder: (_, _) =>
+                            ColoredBox(color: scheme.surfaceContainerHighest),
+                        errorWidget: (_, _, _) => ColoredBox(
+                          color: scheme.surfaceContainerHighest,
+                          child: Icon(
+                            Icons.image_not_supported_outlined,
+                            size: 48,
+                            color: scheme.outline,
+                          ),
+                        ),
+                      ),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.center,
+                            colors: [
+                              Colors.black.withValues(alpha: 0.45),
+                              Colors.transparent,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ),
-          // Image.network(
-          //   // 'assets/images/depotSauvage.jpeg',
-          //   "http://10.0.2.2:8000/api/public/${widget.report['image']}",
-          //   // widget.report['image'],
-          // ),
-          const SizedBox(
-            height: 15,
-          ),
-          Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  Text('Type de Signalement :',
-                      style: GoogleFonts.roboto(
-                          color: const Color(0xFF000000),
-                          fontSize: 15,
-                          fontWeight: FontWeight.w400)),
-                  Text(widget.report['type'],
-                      style: GoogleFonts.roboto(
-                          color: const Color(0xFF000000),
-                          fontSize: 15,
-                          fontWeight: FontWeight.w400))
-                ],
-              ),
-              const SizedBox(
-                height: 20,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  Text('localité :',
-                      style: GoogleFonts.roboto(
-                          color: const Color(0xFF000000),
-                          fontSize: 15,
-                          fontWeight: FontWeight.w400)),
-                  Text(place ?? "...",
-                      style: GoogleFonts.roboto(
-                          color: const Color(0xFF000000),
-                          fontSize: 15,
-                          fontWeight: FontWeight.w400)),
-                ],
-              ),
-              const SizedBox(
-                height: 20,
-              ),
-              Column(
-                children: [
-                  Text('Description :',
-                      style: GoogleFonts.roboto(
-                          color: const Color(0xFF000000),
-                          fontSize: 15,
-                          fontWeight: FontWeight.w400)),
-                  const SizedBox(
-                    height: 8,
+              SliverToBoxAdapter(
+                child: Container(
+                  transform: Matrix4.translationValues(0, -24, 0),
+                  decoration: BoxDecoration(
+                    color: theme.scaffoldBackgroundColor,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(AppRadius.xl),
+                    ),
                   ),
-                  Text(
-                      (widget.report['description'] ?? '').toString().trim().isEmpty
-                          ? 'Aucune description'
-                          : widget.report['description'].toString(),
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.roboto(
-                          color: const Color(0xFF000000),
-                          fontSize: 15,
-                          fontWeight: FontWeight.w400))
-                ],
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.page,
+                    AppSpacing.lg,
+                    AppSpacing.page,
+                    AppSpacing.xl,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      StatusBadge((report['status'] ?? '').toString()),
+                      const SizedBox(height: 12),
+                      Text(
+                        reportTypeLabel(report['type']?.toString()),
+                        style: theme.textTheme.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.8,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.location_on_outlined,
+                            size: 18,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            place ?? '…',
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Description',
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                description.isEmpty
+                                    ? 'Aucune description'
+                                    : description,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  height: 1.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      AppButton(
+                        label: 'Voir sur la carte',
+                        icon: Icons.map_outlined,
+                        onPressed: hasPosition
+                            ? () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      DetailMapsScreen(report: report),
+                                ),
+                              )
+                            : null,
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
-          const SizedBox(
-            height: 10,
-          ),
-          ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF006D33),
-              ),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => DetailMapsScreen(
-                            report: widget.report,
-                          )),
-                );
-              },
-              child: const Text(
-                'voir carte',
-                style: TextStyle(color: Colors.white),
-              ))
-        ],
+        ),
       ),
     );
   }

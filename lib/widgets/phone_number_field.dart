@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../constants/constants.dart';
+import '../theme/app_theme.dart';
+import 'app_widgets.dart';
 import '../models/country.dart';
 import '../services/country_service.dart';
 
@@ -20,8 +21,13 @@ class PhoneNumberController {
 
 class PhoneNumberField extends StatefulWidget {
   final PhoneNumberController controller;
+  final String label;
 
-  const PhoneNumberField({super.key, required this.controller});
+  const PhoneNumberField({
+    super.key,
+    required this.controller,
+    this.label = 'Téléphone',
+  });
 
   @override
   State<PhoneNumberField> createState() => _PhoneNumberFieldState();
@@ -39,15 +45,10 @@ class _PhoneNumberFieldState extends State<PhoneNumberField> {
     });
   }
 
-  OutlineInputBorder get _border => OutlineInputBorder(
-      borderSide: const BorderSide(color: kPrimaryColor, width: 1),
-      borderRadius: BorderRadius.circular(15.0));
-
   Future<void> _pickCountry() async {
     final picked = await showModalBottomSheet<Country>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
       builder: (context) => CountryPickerSheet(
         suggested: suggested,
         selected: widget.controller.country,
@@ -61,61 +62,73 @@ class _PhoneNumberFieldState extends State<PhoneNumberField> {
   @override
   Widget build(BuildContext context) {
     final country = widget.controller.country;
+    final scheme = Theme.of(context).colorScheme;
 
-    return Row(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          width: 108,
-          child: InkWell(
-            onTap: _pickCountry,
-            borderRadius: BorderRadius.circular(15.0),
-            child: InputDecorator(
-              decoration: InputDecoration(
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
-                enabledBorder: _border,
-                focusedBorder: _border,
-              ),
-              child: Row(
-                children: [
-                  Text(country.flag, style: const TextStyle(fontSize: 18)),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(country.phoneCode,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 15)),
+        FieldLabel(widget.label),
+        const SizedBox(height: 8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 112,
+              child: InkWell(
+                onTap: _pickCountry,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                child: InputDecorator(
+                  decoration: const InputDecoration(
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 16,
+                    ),
                   ),
-                  const Icon(Icons.arrow_drop_down, color: kPrimaryColor),
-                ],
+                  child: Row(
+                    children: [
+                      Text(country.flag, style: const TextStyle(fontSize: 18)),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          country.phoneCode,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        Icons.expand_more_rounded,
+                        size: 20,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: TextFormField(
-            controller: widget.controller.localNumber,
-            keyboardType: TextInputType.phone,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(
-                focusedBorder: _border,
-                enabledBorder: _border,
-                hintText: '90000000',
-                hintStyle:
-                    const TextStyle(fontSize: 14, color: Color(0xFF9BA2B1))),
-            validator: (value) {
-              final digits = (value ?? '').replaceFirst(RegExp(r'^0+'), '');
-              if (digits.isEmpty) {
-                return 'le champ ne doit pas etre vide';
-              }
-              if (digits.length < 6 || digits.length > 12) {
-                return 'numéro de téléphone invalide';
-              }
-              return null;
-            },
-          ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TextFormField(
+                controller: widget.controller.localNumber,
+                keyboardType: TextInputType.phone,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: const InputDecoration(hintText: '90 00 00 00'),
+                validator: (value) {
+                  final digits = (value ?? '').replaceFirst(RegExp(r'^0+'), '');
+                  if (digits.isEmpty) {
+                    return 'Champ obligatoire';
+                  }
+                  if (digits.length < 6 || digits.length > 12) {
+                    return 'Numéro invalide';
+                  }
+                  return null;
+                },
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -128,8 +141,11 @@ class CountryPickerSheet extends StatefulWidget {
   final List<Country> suggested;
   final Country selected;
 
-  const CountryPickerSheet(
-      {super.key, required this.suggested, required this.selected});
+  const CountryPickerSheet({
+    super.key,
+    required this.suggested,
+    required this.selected,
+  });
 
   @override
   State<CountryPickerSheet> createState() => _CountryPickerSheetState();
@@ -146,28 +162,34 @@ class _CountryPickerSheetState extends State<CountryPickerSheet> {
   }
 
   Widget _tile(Country c) => ListTile(
-        leading: Text(c.flag, style: const TextStyle(fontSize: 24)),
-        title: Text(c.name),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(c.phoneCode,
-                style: const TextStyle(color: Color(0xFF6B7280))),
-            if (c == widget.selected) ...[
-              const SizedBox(width: 8),
-              const Icon(Icons.check, color: kPrimaryColor),
-            ],
-          ],
-        ),
-        onTap: () => Navigator.pop(context, c),
-      );
+    leading: Text(c.flag, style: const TextStyle(fontSize: 24)),
+    title: Text(c.name),
+    trailing: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(c.phoneCode, style: const TextStyle(color: Color(0xFF6B7280))),
+        if (c == widget.selected) ...[
+          const SizedBox(width: 8),
+          Icon(
+            Icons.check_circle_rounded,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+        ],
+      ],
+    ),
+    onTap: () => Navigator.pop(context, c),
+  );
 
   Widget _header(String label) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-        child: Text(label,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold, color: Color(0xFF6B7280))),
-      );
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+    child: Text(
+      label,
+      style: const TextStyle(
+        fontWeight: FontWeight.bold,
+        color: Color(0xFF6B7280),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -182,13 +204,15 @@ class _CountryPickerSheetState extends State<CountryPickerSheet> {
         children: [
           Padding(
             padding: EdgeInsets.fromLTRB(
-                16, 0, 16, MediaQuery.of(context).viewInsets.bottom > 0 ? 8 : 0),
+              16,
+              0,
+              16,
+              MediaQuery.of(context).viewInsets.bottom > 0 ? 8 : 0,
+            ),
             child: TextField(
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 hintText: 'Rechercher un pays ou un indicatif',
-                prefixIcon: const Icon(Icons.search),
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(15.0)),
+                prefixIcon: Icon(Icons.search_rounded),
               ),
               onChanged: (value) => setState(() => query = value),
             ),
@@ -196,7 +220,8 @@ class _CountryPickerSheetState extends State<CountryPickerSheet> {
           Expanded(
             child: ListView(
               padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom),
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+              ),
               children: [
                 if (suggested.isNotEmpty) ...[
                   _header('Suggestions'),

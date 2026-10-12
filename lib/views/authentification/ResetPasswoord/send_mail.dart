@@ -1,12 +1,9 @@
 import 'package:dio/dio.dart';
-import 'package:duaneko_2/views/authentification/ResetPasswoord/code_verification.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:quickalert/models/quickalert_type.dart';
-import 'package:quickalert/widgets/quickalert_dialog.dart';
 
-import '../../../constants/constants.dart';
 import '../../../constants/endpoints.dart';
+import '../../../widgets/app_widgets.dart';
+import 'code_verification.dart';
 
 class SendMail extends StatefulWidget {
   const SendMail({super.key});
@@ -17,131 +14,100 @@ class SendMail extends StatefulWidget {
 
 class _SendMailState extends State<SendMail> {
   final _formKey = GlobalKey<FormState>();
-  String email = '';
-  final TextEditingController _emailEditingController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  bool _loading = false;
 
-  void showAlertError() {
-    QuickAlert.show(
-      title: "Email Verification",
-      context: context,
-      type: QuickAlertType.error,
-      text: 'Veuillez vérifier l\'écriture de votre mail',
-      confirmBtnColor: const Color(0xFF006D33),
-    );
+  @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
   }
 
-  void showAlert() {
-    QuickAlert.show(
-      title: "Email Verification",
-      context: context,
-      type: QuickAlertType.success,
-      text: 'Veuillez vérifier le code d\'activation',
-      confirmBtnColor: const Color(0xFF006D33),
-    );
-  }
+  Future<void> _sendMail() async {
+    if (_loading || !_formKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _loading = true);
 
-  Future<void> sendMail() async {
-    showDialog(
-        context: context,
-        builder: (context) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
-        });
-    final dio = Dio();
     try {
-      Response response = await dio.post("${Endpoints.baseUrl}/password/email",
-          data: {
-            'email': _emailEditingController.text,
+      final response = await Dio().post(
+        '${Endpoints.baseUrl}/password/email',
+        data: {'email': _emailController.text.trim()},
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) => true,
+          headers: {
+            'Content-type': 'application/json',
+            'Accept': 'application/json',
           },
-          options: Options(
-              followRedirects: false,
-              validateStatus: (status) => true,
-              headers: {
-                'Content-type': 'application/json',
-                'Accept': 'application/json',
-              }));
+        ),
+      );
+      if (!mounted) return;
+
       if (response.statusCode == 200) {
-        Navigator.push(context,
-            MaterialPageRoute(builder: (context) => const CodeVerification()));
-        showAlert();
+        await showAppDialog(
+          context,
+          title: 'Code envoyé',
+          message: "Un code d'activation vient de vous être envoyé par e-mail.",
+          success: true,
+        );
+        if (!mounted) return;
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const CodeVerification()),
+        );
       } else {
-        Navigator.of(context).pop();
-        showAlertError();
+        showAppDialog(
+          context,
+          title: 'E-mail introuvable',
+          message: "Veuillez vérifier l'écriture de votre e-mail.",
+        );
       }
     } on DioException catch (e) {
-      print('Erreur:$e');
+      debugPrint('Erreur envoi e-mail: $e');
+      if (mounted) {
+        showAppDialog(
+          context,
+          title: 'Connexion impossible',
+          message: 'Impossible de joindre le serveur. Réessayez plus tard.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Veuillez renseigner votre mail'),
-      ),
-      body: Form(
+    return AuthScaffold(
+      title: 'Mot de passe oublié',
+      subtitle:
+          'Saisissez votre adresse e-mail, nous vous enverrons un code pour réinitialiser votre mot de passe.',
+      children: [
+        Form(
           key: _formKey,
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: EdgeInsets.all(16),
-                child: TextFormField(
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-                  controller: _emailEditingController,
-                  showCursor: true,
-                  onChanged: (value) {
-                    email = value;
-                  },
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                      focusedBorder: OutlineInputBorder(
-                          borderSide:
-                              BorderSide(color: kPrimaryColor, width: 1),
-                          borderRadius: BorderRadius.circular(15.0)),
-                      enabledBorder: OutlineInputBorder(
-                          borderSide:
-                              BorderSide(color: kPrimaryColor, width: 1),
-                          borderRadius: BorderRadius.circular(15.0)),
-                      hintText: 'kilawate@gmail.com',
-                      labelText: 'Email *',
-                      hintStyle: const TextStyle(
-                          fontSize: 14, color: Color(0xFF9BA2B1))),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'le champ ne doit pas etre vide';
-                    }
-
-                    return null;
-                  },
-                ),
+              AppTextField(
+                label: 'E-mail',
+                hint: 'nom@exemple.com',
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                prefixIcon: Icons.mail_outline_rounded,
+                validator: (value) => (value == null || value.trim().isEmpty)
+                    ? 'Champ obligatoire'
+                    : null,
               ),
-              const SizedBox(
-                height: 15,
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  if (_formKey.currentState!.validate()) {
-                    sendMail();
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: kPrimaryColor,
-                  padding: const EdgeInsets.all(8.0),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15.0)),
-                  minimumSize: const Size(264, 50),
-                ),
-                child: Text(
-                  'valider',
-                  style: GoogleFonts.roboto(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600),
-                ),
+              const SizedBox(height: 28),
+              AppButton(
+                label: 'Envoyer le code',
+                loading: _loading,
+                onPressed: _sendMail,
               ),
             ],
-          )),
+          ),
+        ),
+      ],
     );
   }
 }

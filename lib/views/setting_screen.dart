@@ -1,14 +1,13 @@
+import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import 'package:duaneko_2/constants/constants.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../services/api_client.dart';
+import '../theme/app_theme.dart';
 import 'authentification/sign_in_screen.dart';
 import 'profile/statistiques_screen.dart';
-import 'dart:convert';
-import 'dart:core';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({super.key});
@@ -19,7 +18,6 @@ class SettingScreen extends StatefulWidget {
 
 class _SettingScreenState extends State<SettingScreen> {
   Map<String, dynamic> userInfo = <String, dynamic>{};
-  var timer;
 
   static const _cacheKey = 'user_info_cache';
 
@@ -54,107 +52,169 @@ class _SettingScreenState extends State<SettingScreen> {
     getUserConnect();
   }
 
+  String get _fullName {
+    final name =
+        '${userInfo['first_name'] ?? ''} ${userInfo['last_name'] ?? ''}'.trim();
+    return name.isEmpty ? 'Invité' : name;
+  }
 
+  String get _initials {
+    final first = '${userInfo['first_name'] ?? ''}'.trim();
+    final last = '${userInfo['last_name'] ?? ''}'.trim();
+    final letters =
+        '${first.isEmpty ? '' : first[0]}${last.isEmpty ? '' : last[0]}';
+    return letters.isEmpty ? '?' : letters.toUpperCase();
+  }
+
+  Future<void> _logout() async {
+    await ApiClient.logout();
+    (await SharedPreferences.getInstance()).remove(_cacheKey);
+    if (!mounted) return;
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => const SignInScreen()),
+      (route) => false,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final phone = '${userInfo['phone_number'] ?? ''}';
+
     return Scaffold(
-        appBar: AppBar(
-          leading: Container(),
-          title: const Text("Paramètres"),
-        ),
-        body: Column(
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            AppSpacing.md,
+            AppSpacing.page,
+            AppSpacing.xl,
+          ),
           children: [
-            Container(
-              margin: const EdgeInsets.only(top: 20),
-              child: const SizedBox(
-                height: 115,
-                width: 115,
-                child: Icon(
-                  Icons.account_circle,
-                  color: kPrimaryColor,
-                  size: 125,
+            Text(
+              'Profil',
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.8,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 64,
+                      height: 64,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            scheme.primary,
+                            scheme.primary.withValues(alpha: 0.7),
+                          ],
+                        ),
+                      ),
+                      child: Text(
+                        _initials,
+                        style: TextStyle(
+                          color: scheme.onPrimary,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _fullName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          if (phone.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.phone_outlined,
+                                  size: 15,
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    phone,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-            const SizedBox(
-              height: 20,
-            ),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              const Icon(
-                Icons.person,
-                color: kPrimaryColor,
+            const SizedBox(height: AppSpacing.lg),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  ProfileMenu(
+                    icon: Icons.bar_chart_rounded,
+                    text: 'Statistiques',
+                    press: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const StatistiquesScreen(),
+                      ),
+                    ),
+                  ),
+                  const Divider(indent: 68),
+                  ProfileMenu(
+                    icon: Icons.swap_horiz_rounded,
+                    text: 'Changer de compte',
+                    press: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const SignInScreen(),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(
-                width: 7,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: ProfileMenu(
+                icon: Icons.logout_rounded,
+                text: 'Déconnexion',
+                destructive: true,
+                press: _logout,
               ),
-              Text(
-                  "${userInfo['first_name'] ?? ""}"
-                  ' '
-                  "${userInfo['last_name'] ?? ""}",
-                  style: GoogleFonts.roboto(
-                      color: const Color(0xFF000000),
-                      fontSize: 20,
-                      fontWeight: FontWeight.w400)),
-            ]),
-            const SizedBox(
-              height: 15,
-            ),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              const Icon(
-                Icons.phone,
-                color: kPrimaryColor,
-              ),
-              const SizedBox(
-                width: 7,
-              ),
-              Text("${userInfo['phone_number'] ?? ""}",
-                  style: GoogleFonts.roboto(
-                      color: const Color(0xFF000000),
-                      fontSize: 20,
-                      fontWeight: FontWeight.w400)),
-            ]),
-            const SizedBox(
-              height: 20,
-            ),
-            ProfileMenu(
-              icon: Icon(Icons.bar_chart),
-              text: 'Statistiques',
-              press: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => const StatistiquesScreen()),
-                );
-              },
-            ),
-            ProfileMenu(
-              icon: const Icon(Icons.change_circle),
-              text: 'Changer Compte',
-              press: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const SignInScreen()),
-                );
-              },
-            ),
-            ProfileMenu(
-              icon: const Icon(Icons.logout),
-              text: 'Deconnexion',
-              press: () async {
-                await ApiClient.logout();
-                (await SharedPreferences.getInstance()).remove(_cacheKey);
-                if (!context.mounted) return;
-
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const SignInScreen()),
-                );
-              },
             ),
           ],
         ),
-      );
+      ),
+    );
   }
 }
 
@@ -164,37 +224,50 @@ class ProfileMenu extends StatelessWidget {
     required this.text,
     required this.icon,
     required this.press,
+    this.destructive = false,
   });
+
   final String text;
-  final Icon icon;
+  final IconData icon;
   final VoidCallback press;
+  final bool destructive;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-      child: ElevatedButton(
-          onPressed: press,
-          child: Row(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(15),
-                child: icon,
+    final scheme = Theme.of(context).colorScheme;
+    final color = destructive ? scheme.error : scheme.primary;
+
+    return InkWell(
+      onTap: press,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-              const SizedBox(
-                width: 20,
-              ),
-              Expanded(
-                  child: Text(
+              child: Icon(icon, color: color, size: 22),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
                 text,
-                style: const TextStyle(color: Colors.black),
-              )),
-              const Icon(
-                Icons.arrow_forward_ios,
-                color: Colors.black,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: destructive ? scheme.error : scheme.onSurface,
+                ),
               ),
-            ],
-          )),
+            ),
+            if (!destructive)
+              Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
+          ],
+        ),
+      ),
     );
   }
 }

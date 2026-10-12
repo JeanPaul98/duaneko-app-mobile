@@ -1,62 +1,100 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+
+import '../../theme/app_theme.dart';
 
 class MyAccountScreen extends StatelessWidget {
-  MyAccountScreen({super.key, required this.userInfo});
-  Map<String, dynamic> userInfo = <String, dynamic>{};
+  const MyAccountScreen({super.key, required this.userInfo});
+
+  final Map<String, dynamic> userInfo;
 
   @override
   Widget build(BuildContext context) {
+    final fullName =
+        '${userInfo['first_name'] ?? ''} ${userInfo['last_name'] ?? ''}'.trim();
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Profile'),
-      ),
-      body: Column(
+      appBar: AppBar(title: const Text('Mon compte')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.page,
+          AppSpacing.sm,
+          AppSpacing.page,
+          AppSpacing.xl,
+        ),
         children: [
-          SizedBox(
-            height: 70,
-            child: Card(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  Text('Nom Complet :',
-                      style: GoogleFonts.roboto(
-                          color: const Color(0xFF000000),
-                          fontSize: 20,
-                          fontWeight: FontWeight.w400)),
-                  Text(
-                      "${userInfo['first_name']}"
-                      ' '
-                      "${userInfo['last_name']}",
-                      style: GoogleFonts.roboto(
-                          color: const Color(0xFF000000),
-                          fontSize: 20,
-                          fontWeight: FontWeight.w400)),
-                ],
-              ),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                _InfoRow(
+                  icon: Icons.person_outline_rounded,
+                  label: 'Nom complet',
+                  value: fullName.isEmpty ? '—' : fullName,
+                ),
+                const Divider(indent: 68),
+                _InfoRow(
+                  icon: Icons.phone_outlined,
+                  label: 'Téléphone',
+                  value: '${userInfo['phone_number'] ?? '—'}',
+                ),
+              ],
             ),
           ),
-          const SizedBox(
-            height: 10,
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: scheme.primary.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Icon(icon, color: scheme.primary, size: 22),
           ),
-          SizedBox(
-            height: 70,
-            child: Card(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  Text('Telephone :',
-                      style: GoogleFonts.roboto(
-                          color: const Color(0xFF000000),
-                          fontSize: 20,
-                          fontWeight: FontWeight.w400)),
-                  Text("${userInfo['phone_number']}",
-                      style: GoogleFonts.roboto(
-                          color: const Color(0xFF000000),
-                          fontSize: 20,
-                          fontWeight: FontWeight.w400)),
-                ],
-              ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

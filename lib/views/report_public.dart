@@ -4,13 +4,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:jwt_decode/jwt_decode.dart';
-import 'package:quickalert/quickalert.dart';
 
-import '../constants/constants.dart';
 import '../services/api_client.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_widgets.dart';
 
 class ReportPublic extends StatefulWidget {
   const ReportPublic({super.key});
@@ -31,7 +30,10 @@ class _ReportType {
 const _types = <_ReportType>[
   _ReportType('depots sauvages', 'Dépôt sauvage', 'assets/images/ds.png'),
   _ReportType(
-      'cannivaux bouches', 'Caniveau bouché', 'assets/images/cannivaux.png'),
+    'cannivaux bouches',
+    'Caniveau bouché',
+    'assets/images/cannivaux.png',
+  ),
 ];
 
 class _ReportPublicState extends State<ReportPublic> {
@@ -128,14 +130,17 @@ class _ReportPublicState extends State<ReportPublic> {
   /// Adresse lisible, purement indicative (non envoyée au serveur).
   Future<void> _resolveAddress(Position position) async {
     try {
-      final places =
-          await placemarkFromCoordinates(position.latitude, position.longitude);
+      final places = await placemarkFromCoordinates(
+        position.latitude,
+        position.longitude,
+      );
       if (places.isEmpty || !mounted || _position != position) return;
       final place = places.first;
-      final parts = <String?>[place.street, place.locality, place.country]
-          .where((p) => p != null && p.trim().isNotEmpty)
-          .cast<String>()
-          .toList();
+      final parts = <String?>[
+        place.street,
+        place.locality,
+        place.country,
+      ].where((p) => p != null && p.trim().isNotEmpty).cast<String>().toList();
       setState(() => _address = parts.join(', '));
     } catch (_) {
       // Le géocodage est facultatif (réseau, service Google indisponible…).
@@ -173,7 +178,6 @@ class _ReportPublicState extends State<ReportPublic> {
   void _showPhotoSheet() {
     showModalBottomSheet<void>(
       context: context,
-      showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -196,8 +200,10 @@ class _ReportPublicState extends State<ReportPublic> {
             ),
             if (_image != null)
               ListTile(
-                leading: Icon(Icons.delete_outline,
-                    color: Theme.of(context).colorScheme.error),
+                leading: Icon(
+                  Icons.delete_outline,
+                  color: Theme.of(context).colorScheme.error,
+                ),
                 title: const Text('Retirer la photo'),
                 onTap: () {
                   Navigator.pop(sheetContext);
@@ -212,25 +218,15 @@ class _ReportPublicState extends State<ReportPublic> {
 
   // -------------------------------------------------------------- Dialogues
 
-  void _showSuccess() {
-    QuickAlert.show(
-      title: 'Signalement envoyé',
-      context: context,
-      type: QuickAlertType.success,
-      text: 'Merci ! Votre signalement a bien été enregistré.',
-      confirmBtnColor: kPrimaryColor,
-    );
-  }
+  void _showSuccess() => showAppDialog(
+    context,
+    title: 'Signalement envoyé',
+    message: 'Merci ! Votre signalement a bien été enregistré.',
+    success: true,
+  );
 
-  void _showError(String message) {
-    QuickAlert.show(
-      title: 'Erreur',
-      context: context,
-      type: QuickAlertType.error,
-      text: message,
-      confirmBtnColor: kPrimaryColor,
-    );
-  }
+  void _showError(String message) =>
+      showAppDialog(context, title: 'Erreur', message: message);
 
   void _reset() {
     setState(() {
@@ -259,14 +255,17 @@ class _ReportPublicState extends State<ReportPublic> {
       if (position == null || _locState != _LocState.ready) {
         if (mounted) {
           _showError(
-              'Position GPS indisponible. Activez la localisation, puis réessayez.');
+            'Position GPS indisponible. Activez la localisation, puis réessayez.',
+          );
         }
         return;
       }
 
       final form = FormData.fromMap({
-        'image': await MultipartFile.fromFile(_image!.path,
-            filename: _image!.path.split(RegExp(r'[\\/]')).last),
+        'image': await MultipartFile.fromFile(
+          _image!.path,
+          filename: _image!.path.split(RegExp(r'[\\/]')).last,
+        ),
         'description': _descriptionController.text.trim(),
         'type': _type,
         'latitude': position.latitude,
@@ -275,8 +274,11 @@ class _ReportPublicState extends State<ReportPublic> {
 
       if (_anonymous || !_loggedIn) {
         // Signalement anonyme : on n'envoie volontairement pas le jeton.
-        await ApiClient.dio.post('/auth/reports/public',
-            data: form, options: Options(extra: {'auth': false}));
+        await ApiClient.dio.post(
+          '/auth/reports/public',
+          data: form,
+          options: Options(extra: {'auth': false}),
+        );
       } else {
         final userId = Jwt.parseJwt(_token)['sub'];
         await ApiClient.dio.post('/auth/reports/$userId', data: form);
@@ -287,7 +289,8 @@ class _ReportPublicState extends State<ReportPublic> {
       _showSuccess();
     } on DioException catch (e) {
       debugPrint(
-          'Erreur signalement: ${e.type} ${e.response?.statusCode} ${e.response?.data ?? e.message}');
+        'Erreur signalement: ${e.type} ${e.response?.statusCode} ${e.response?.data ?? e.message}',
+      );
       if (mounted) _showError(_errorMessage(e));
     } catch (e) {
       debugPrint('Erreur signalement: $e');
@@ -307,14 +310,14 @@ class _ReportPublicState extends State<ReportPublic> {
       return 'Votre session a expiré. Reconnectez-vous ou envoyez le signalement en anonyme.';
     }
     if (status == 422 && data is Map && data['errors'] is Map) {
-      return (data['errors'] as Map)
-          .values
+      return (data['errors'] as Map).values
           .expand((v) => v is List ? v : [v])
           .join('\n');
     }
     if (status == 413) return 'La photo est trop lourde.';
 
-    final network = e.type == DioExceptionType.connectionError ||
+    final network =
+        e.type == DioExceptionType.connectionError ||
         e.type == DioExceptionType.connectionTimeout ||
         e.type == DioExceptionType.sendTimeout ||
         e.type == DioExceptionType.receiveTimeout;
@@ -331,69 +334,66 @@ class _ReportPublicState extends State<ReportPublic> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: const Text('Je signale un problème'),
-      ),
       body: SafeArea(
         child: Form(
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.page,
+              AppSpacing.md,
+              AppSpacing.page,
+              AppSpacing.xl,
+            ),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             children: [
-              _sectionTitle('1. Photo'),
-              _photoCard(scheme),
-              const SizedBox(height: 20),
-              _sectionTitle('2. Type de problème'),
-              _typePicker(scheme),
-              const SizedBox(height: 20),
-              _sectionTitle('3. Localisation'),
-              _locationCard(scheme),
-              const SizedBox(height: 20),
-              _sectionTitle('4. Description'),
-              TextFormField(
-                controller: _descriptionController,
-                keyboardType: TextInputType.multiline,
-                textCapitalization: TextCapitalization.sentences,
-                maxLines: 4,
-                maxLength: 500,
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(),
-                  hintText: 'Taille, type de déchets, accès, repère proche…',
+              Text(
+                'Signaler un problème',
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.8,
                 ),
-                validator: (value) => (value == null || value.trim().isEmpty)
-                    ? 'Ajoutez une courte description.'
-                    : null,
               ),
-              const SizedBox(height: 12),
-              _sectionTitle('5. Visibilité'),
-              _visibilityPicker(),
-              const SizedBox(height: 24),
-              FilledButton.icon(
-                onPressed: _submitting ? null : _submit,
-                style: FilledButton.styleFrom(
-                  backgroundColor: kPrimaryColor,
-                  minimumSize: const Size.fromHeight(52),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
+              const SizedBox(height: 6),
+              Text(
+                'Aidez-nous à garder la ville propre en 4 étapes.',
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: scheme.onSurfaceVariant,
                 ),
-                icon: _submitting
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white),
-                      )
-                    : const Icon(Icons.send_rounded),
-                label: Text(
-                  _submitting ? 'Envoi en cours…' : 'Envoyer le signalement',
-                  style: GoogleFonts.roboto(
-                      fontSize: 17, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              _section('Photo', 1, _photoCard(scheme)),
+              _section('Type de problème', 2, _typePicker(scheme)),
+              _section('Localisation', 3, _locationCard(scheme)),
+              _section(
+                'Description',
+                4,
+                TextFormField(
+                  controller: _descriptionController,
+                  keyboardType: TextInputType.multiline,
+                  textCapitalization: TextCapitalization.sentences,
+                  maxLines: 4,
+                  maxLength: 500,
+                  decoration: const InputDecoration(
+                    hintText: 'Taille, type de déchets, accès, repère proche…',
+                  ),
+                  validator: (value) => (value == null || value.trim().isEmpty)
+                      ? 'Ajoutez une courte description.'
+                      : null,
                 ),
+              ),
+              _section('Visibilité', null, _visibilityPicker()),
+              const SizedBox(height: AppSpacing.sm),
+              AppButton(
+                label: _submitting
+                    ? 'Envoi en cours…'
+                    : 'Envoyer le signalement',
+                icon: Icons.send_rounded,
+                loading: _submitting,
+                onPressed: _submit,
               ),
             ],
           ),
@@ -402,12 +402,49 @@ class _ReportPublicState extends State<ReportPublic> {
     );
   }
 
-  Widget _sectionTitle(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text,
-            style: GoogleFonts.roboto(
-                fontSize: 16, fontWeight: FontWeight.w600)),
-      );
+  Widget _section(String title, int? step, Widget child) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (step != null) ...[
+                Container(
+                  width: 24,
+                  height: 24,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    '$step',
+                    style: TextStyle(
+                      color: scheme.primary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+              ],
+              Text(
+                title,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          child,
+        ],
+      ),
+    );
+  }
 
   Widget _photoCard(ColorScheme scheme) {
     final borderColor = _photoMissing ? scheme.error : scheme.outlineVariant;
@@ -416,24 +453,46 @@ class _ReportPublicState extends State<ReportPublic> {
       children: [
         InkWell(
           onTap: _showPhotoSheet,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           child: Container(
             height: 200,
             width: double.infinity,
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
               border: Border.all(color: borderColor, width: 1.5),
-              color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+              color: scheme.surface,
             ),
             child: _image == null
                 ? Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.add_a_photo_outlined,
-                          size: 44, color: kPrimaryColor),
-                      const SizedBox(height: 8),
-                      const Text('Appuyez pour ajouter une photo'),
+                      Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: scheme.primary.withValues(alpha: 0.12),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.add_a_photo_outlined,
+                          size: 26,
+                          color: scheme.primary,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Ajouter une photo',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Appareil photo ou galerie',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
                     ],
                   )
                 : Stack(
@@ -441,12 +500,36 @@ class _ReportPublicState extends State<ReportPublic> {
                     children: [
                       Image.file(_image!, fit: BoxFit.cover),
                       Positioned(
-                        right: 8,
-                        bottom: 8,
-                        child: Chip(
-                          avatar: const Icon(Icons.edit, size: 16),
-                          label: const Text('Changer'),
-                          backgroundColor: scheme.surface,
+                        right: 10,
+                        bottom: 10,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.6),
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.edit_rounded,
+                                size: 14,
+                                color: Colors.white,
+                              ),
+                              SizedBox(width: 6),
+                              Text(
+                                'Modifier',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
@@ -456,8 +539,10 @@ class _ReportPublicState extends State<ReportPublic> {
         if (_photoMissing)
           Padding(
             padding: const EdgeInsets.only(top: 6, left: 4),
-            child: Text('Une photo est obligatoire.',
-                style: TextStyle(color: scheme.error, fontSize: 12)),
+            child: Text(
+              'Une photo est obligatoire.',
+              style: TextStyle(color: scheme.error, fontSize: 12),
+            ),
           ),
       ],
     );
@@ -478,30 +563,31 @@ class _ReportPublicState extends State<ReportPublic> {
     final selected = _type == type.value;
     return InkWell(
       onTap: () => setState(() => _type = type.value),
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(
-              color: selected ? kPrimaryColor : scheme.outlineVariant,
-              width: selected ? 2 : 1),
-          color: selected ? kPrimaryColor.withValues(alpha: 0.08) : null,
+            color: selected ? scheme.primary : scheme.outlineVariant,
+            width: selected ? 2 : 1,
+          ),
+          color: selected
+              ? scheme.primary.withValues(alpha: 0.08)
+              : scheme.surface,
         ),
         child: Column(
           children: [
-            Image.asset(type.asset, height: 60, fit: BoxFit.contain),
-            const SizedBox(height: 8),
-            Text(type.label,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.roboto(
-                    fontSize: 14,
-                    fontWeight: selected ? FontWeight.bold : FontWeight.w500)),
-            const SizedBox(height: 4),
-            Icon(
-              selected ? Icons.check_circle : Icons.radio_button_unchecked,
-              color: selected ? kPrimaryColor : scheme.outline,
-              size: 20,
+            Image.asset(type.asset, height: 64, fit: BoxFit.contain),
+            const SizedBox(height: 10),
+            Text(
+              type.label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+              ),
             ),
           ],
         ),
@@ -521,45 +607,47 @@ class _ReportPublicState extends State<ReportPublic> {
         icon = Icons.my_location;
         title = 'Recherche de votre position…';
       case _LocState.ready:
-        icon = Icons.location_on;
-        color = kPrimaryColor;
+        icon = Icons.location_on_rounded;
+        color = scheme.primary;
         title = _address.isNotEmpty ? _address : 'Position enregistrée';
         subtitle =
             '${_position!.latitude.toStringAsFixed(5)}, ${_position!.longitude.toStringAsFixed(5)}'
             ' • précision ~${_position!.accuracy.round()} m';
         action = IconButton(
           tooltip: 'Actualiser la position',
-          icon: const Icon(Icons.refresh),
+          icon: const Icon(Icons.refresh_rounded),
           onPressed: _locate,
         );
       case _LocState.serviceOff:
-        icon = Icons.location_off;
+        icon = Icons.location_off_rounded;
         color = scheme.error;
         title = 'La localisation est désactivée';
         subtitle = 'Activez le GPS du téléphone.';
         action = TextButton(
-            onPressed: () async {
-              await Geolocator.openLocationSettings();
-            },
-            child: const Text('Réglages'));
+          onPressed: () async {
+            await Geolocator.openLocationSettings();
+          },
+          child: const Text('Réglages'),
+        );
       case _LocState.denied:
-        icon = Icons.location_disabled;
+        icon = Icons.location_disabled_rounded;
         color = scheme.error;
         title = 'Autorisation de localisation refusée';
         subtitle = 'Elle est nécessaire pour situer le problème.';
         action = TextButton(onPressed: _locate, child: const Text('Autoriser'));
       case _LocState.deniedForever:
-        icon = Icons.location_disabled;
+        icon = Icons.location_disabled_rounded;
         color = scheme.error;
         title = 'Autorisation de localisation bloquée';
         subtitle = "Activez-la dans les réglages de l'application.";
         action = TextButton(
-            onPressed: () async {
-              await Geolocator.openAppSettings();
-            },
-            child: const Text('Réglages'));
+          onPressed: () async {
+            await Geolocator.openAppSettings();
+          },
+          child: const Text('Réglages'),
+        );
       case _LocState.error:
-        icon = Icons.wifi_tethering_error;
+        icon = Icons.wifi_tethering_error_rounded;
         color = scheme.error;
         title = 'Position introuvable';
         subtitle = 'Placez-vous en extérieur puis réessayez.';
@@ -567,35 +655,57 @@ class _ReportPublicState extends State<ReportPublic> {
     }
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: scheme.outlineVariant),
       ),
       child: Row(
         children: [
-          _locState == _LocState.loading
-              ? const SizedBox(
-                  height: 24,
-                  width: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2))
-              : Icon(icon, color: color),
+          Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: _locState == _LocState.loading
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Icon(icon, color: color, size: 22),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: GoogleFonts.roboto(
-                        fontSize: 14, fontWeight: FontWeight.w600)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 if (subtitle != null)
-                  Text(subtitle,
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      subtitle,
                       style: TextStyle(
-                          fontSize: 12, color: scheme.onSurfaceVariant)),
+                        fontSize: 12,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
-          if (action != null) action,
+          ?action,
         ],
       ),
     );
@@ -609,32 +719,41 @@ class _ReportPublicState extends State<ReportPublic> {
           width: double.infinity,
           child: SegmentedButton<bool>(
             showSelectedIcon: false,
+            style: SegmentedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+            ),
             segments: [
               const ButtonSegment(
-                  value: true,
-                  icon: Icon(Icons.visibility_off_outlined),
-                  label: Text('Anonyme')),
+                value: true,
+                icon: Icon(Icons.visibility_off_outlined),
+                label: Text('Anonyme'),
+              ),
               ButtonSegment(
-                  value: false,
-                  enabled: _loggedIn,
-                  icon: const Icon(Icons.person_outline),
-                  label: const Text('Avec mon compte')),
+                value: false,
+                enabled: _loggedIn,
+                icon: const Icon(Icons.person_outline_rounded),
+                label: const Text('Mon compte'),
+              ),
             ],
             selected: {_anonymous},
             onSelectionChanged: (s) => setState(() => _anonymous = s.first),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.only(top: 6, left: 4),
+          padding: const EdgeInsets.only(top: 8, left: 4),
           child: Text(
             !_loggedIn
                 ? 'Connectez-vous pour associer le signalement à votre compte.'
                 : _anonymous
-                    ? "Votre identité n'est pas liée au signalement."
-                    : 'Le signalement apparaîtra dans « mes signalements ».',
+                ? "Votre identité n'est pas liée au signalement."
+                : 'Le signalement apparaîtra dans « mes signalements ».',
             style: TextStyle(
-                fontSize: 12,
-                color: Theme.of(context).colorScheme.onSurfaceVariant),
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       ],

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'color_schemes.g.dart';
+import 'theme/app_theme.dart';
 import 'routes/routes.dart';
 
 
@@ -41,8 +41,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetMaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(useMaterial3: true, colorScheme: lightColorScheme),
-        darkTheme: ThemeData(useMaterial3: true, colorScheme: darkColorScheme),
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
         initialRoute: '/home1',
         getPages: appRoutes(),
         builder: (context, child) {

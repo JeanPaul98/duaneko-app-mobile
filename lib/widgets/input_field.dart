@@ -7,9 +7,6 @@ Widget InputField(String hinText, TextEditingController controller) {
   );
   return TextFormField(
     controller: controller,
-    decoration: InputDecoration(
-      focusedBorder: border,
-      hintText: hinText,
-    ),
+    decoration: InputDecoration(focusedBorder: border, hintText: hinText),
   );
 }

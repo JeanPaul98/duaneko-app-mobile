@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:duaneko_2/constants/constants.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+
 import '../../services/api_client.dart';
+import '../../theme/app_theme.dart';
 
 class StatistiquesScreen extends StatefulWidget {
   const StatistiquesScreen({super.key});
@@ -53,50 +53,103 @@ class _StatistiquesScreenState extends State<StatistiquesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Statistiques'),
-      ),
+      appBar: AppBar(title: const Text('Statistiques')),
       body: RefreshIndicator(
         onRefresh: getStats,
-        // ListView (défilable) : plus de dépassement sur petits écrans.
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            AppSpacing.sm,
+            AppSpacing.page,
+            AppSpacing.xl,
+          ),
           children: [
             if (failed)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Text(
-                  'Impossible de charger les statistiques. Tirez pour réessayer.',
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+              Container(
+                margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: scheme.error.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.error_outline_rounded, color: scheme.error),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Impossible de charger les statistiques. Tirez pour réessayer.',
+                        style: TextStyle(color: scheme.error),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            _StatCard(
-                icon: Icons.report,
-                label: 'Mes signalements',
-                value: mineCount,
-                loading: loading),
-            _StatCard(
-                icon: Icons.check_circle,
-                label: 'Mes signalements ramassés',
-                value: mineDoneCount,
-                loading: loading),
-            _StatCard(
-                icon: Icons.report,
-                label: 'Signalements (tous)',
-                value: totalCount,
-                loading: loading),
-            _StatCard(
-                icon: Icons.check_circle,
-                label: 'Ramassés (tous)',
-                value: doneCount,
-                loading: loading),
+            _sectionTitle(context, 'Mes signalements'),
+            Row(
+              children: [
+                Expanded(
+                  child: _StatCard(
+                    icon: Icons.flag_rounded,
+                    label: 'Envoyés',
+                    value: mineCount,
+                    loading: loading,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _StatCard(
+                    icon: Icons.check_circle_rounded,
+                    label: 'Ramassés',
+                    value: mineDoneCount,
+                    loading: loading,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            _sectionTitle(context, 'Communauté'),
+            Row(
+              children: [
+                Expanded(
+                  child: _StatCard(
+                    icon: Icons.public_rounded,
+                    label: 'Signalements',
+                    value: totalCount,
+                    loading: loading,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _StatCard(
+                    icon: Icons.recycling_rounded,
+                    label: 'Ramassés',
+                    value: doneCount,
+                    loading: loading,
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),
     );
   }
+
+  Widget _sectionTitle(BuildContext context, String text) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Text(
+      text,
+      style: Theme.of(
+        context,
+      ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+    ),
+  );
 }
 
 class _StatCard extends StatelessWidget {
@@ -114,34 +167,57 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Card(
-      elevation: 4,
-      margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: kPrimaryColor, size: 30),
-            const SizedBox(width: 16),
-            // Expanded + retour à la ligne : le libellé ne déborde plus.
-            Expanded(
-              child: Text(
-                label,
-                style: GoogleFonts.roboto(
-                    fontSize: 17, fontWeight: FontWeight.w400),
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: scheme.primary.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+              child: Icon(icon, color: scheme.primary, size: 22),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 40,
+              child: loading
+                  ? const Align(
+                      alignment: Alignment.centerLeft,
+                      child: SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    )
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        '$value',
+                        style: const TextStyle(
+                          fontSize: 34,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -1,
+                        ),
+                      ),
+                    ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: scheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(width: 12),
-            loading
-                ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(
-                    '$value',
-                    style: GoogleFonts.roboto(
-                        fontSize: 27, fontWeight: FontWeight.w600),
-                  ),
           ],
         ),
       ),

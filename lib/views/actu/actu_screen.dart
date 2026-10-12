@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../constants/endpoints.dart';
 import '../../services/api_client.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/app_widgets.dart';
 import 'detail_actu_screen.dart';
 
 class ActuScreen extends StatefulWidget {
@@ -36,8 +38,10 @@ class _ActuScreenState extends State<ActuScreen> {
     });
 
     try {
-      final res = await ApiClient.dio.get('/auth/reports/all',
-          queryParameters: {'page': _currentPage + 1, 'per_page': _perPage});
+      final res = await ApiClient.dio.get(
+        '/auth/reports/all',
+        queryParameters: {'page': _currentPage + 1, 'per_page': _perPage},
+      );
       final pagination = res.data['reports'] as Map<String, dynamic>;
 
       if (!mounted) return;
@@ -84,49 +88,80 @@ class _ActuScreenState extends State<ActuScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
-        appBar: AppBar(
-          leading: Container(),
-          title: const Text('Actualite'),
-        ),
-        body: reports.isEmpty && _isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : RefreshIndicator(
-                onRefresh: refresh,
-                child: ListView.builder(
-                  controller: _scrollController,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  itemCount: reports.length + 1,
-                  itemBuilder: (context, index) {
-                    if (index == reports.length) {
-                      return _buildFooter();
-                    }
-                    return Card(
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: Colors.white,
-                          radius: 40,
-                          child: CachedNetworkImage(
-                            imageUrl:
-                                "${Endpoints.baseUrl}/image/${reports[index]['image']}",
-                          ),
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.page,
+                AppSpacing.md,
+                AppSpacing.page,
+                4,
+              ),
+              child: Text(
+                'Actualités',
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.8,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.page,
+                0,
+                AppSpacing.page,
+                AppSpacing.md,
+              ),
+              child: Text(
+                'Les derniers signalements de la communauté.',
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            Expanded(
+              child: reports.isEmpty && _isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : RefreshIndicator(
+                      onRefresh: refresh,
+                      child: ListView.separated(
+                        controller: _scrollController,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.page,
+                          4,
+                          AppSpacing.page,
+                          AppSpacing.lg,
                         ),
-                        title: Text(reports[index]['type'] ?? ''),
-                        subtitle: Text(reports[index]['status'] ?? ''),
-                        trailing: const Icon(Icons.navigate_next),
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
+                        itemCount: reports.length + 1,
+                        separatorBuilder: (_, _) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          if (index == reports.length) {
+                            return _buildFooter();
+                          }
+                          return _ReportTile(
+                            report: reports[index],
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
                                 builder: (context) =>
-                                    DetailActuScreen(report: reports[index])),
+                                    DetailActuScreen(report: reports[index]),
+                              ),
+                            ),
                           );
                         },
                       ),
-                    );
-                  },
-                ),
-              ));
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildFooter() {
@@ -138,18 +173,106 @@ class _ActuScreenState extends State<ActuScreen> {
     }
     if (_hasError) {
       return Center(
-        child: TextButton(
+        child: TextButton.icon(
           onPressed: loadNextPage,
-          child: const Text('Erreur de chargement. Réessayer'),
+          icon: const Icon(Icons.refresh_rounded),
+          label: const Text('Erreur de chargement. Réessayer'),
         ),
       );
     }
     if (reports.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(32),
-        child: Center(child: Text('Aucun signalement pour le moment.')),
+      final scheme = Theme.of(context).colorScheme;
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 64),
+        child: Column(
+          children: [
+            Icon(Icons.inbox_outlined, size: 48, color: scheme.outline),
+            const SizedBox(height: 12),
+            Text(
+              'Aucun signalement pour le moment.',
+              style: TextStyle(color: scheme.onSurfaceVariant),
+            ),
+          ],
+        ),
       );
     }
     return const SizedBox(height: 16);
+  }
+}
+
+class _ReportTile extends StatelessWidget {
+  const _ReportTile({required this.report, required this.onTap});
+
+  final Map<String, dynamic> report;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final description = (report['description'] ?? '').toString().trim();
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                child: SizedBox(
+                  width: 76,
+                  height: 76,
+                  child: CachedNetworkImage(
+                    imageUrl: '${Endpoints.baseUrl}/image/${report['image']}',
+                    fit: BoxFit.cover,
+                    placeholder: (_, _) =>
+                        ColoredBox(color: scheme.surfaceContainerHighest),
+                    errorWidget: (_, _, _) => ColoredBox(
+                      color: scheme.surfaceContainerHighest,
+                      child: Icon(
+                        Icons.image_not_supported_outlined,
+                        color: scheme.outline,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      reportTypeLabel(report['type']?.toString()),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    if (description.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        description,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 8),
+                    StatusBadge((report['status'] ?? '').toString()),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: scheme.outline),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
