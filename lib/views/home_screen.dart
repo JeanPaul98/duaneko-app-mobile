@@ -31,9 +31,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        body: screens.elementAt(selectedView),
+    return Scaffold(
+        // IndexedStack garde chaque onglet en vie : le profil n'est plus
+        // rechargé à chaque clic sur « Paramètres ».
+        body: IndexedStack(index: selectedView, children: screens),
         bottomNavigationBar: BottomNavigationBar(
           items: const <BottomNavigationBarItem>[
             BottomNavigationBarItem(
@@ -51,8 +52,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
           currentIndex: selectedView,
           onTap: _onItemTapped,
-        ),
-      ),
-    );
+        ));
   }
 }

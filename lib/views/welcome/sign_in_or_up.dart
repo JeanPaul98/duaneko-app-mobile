@@ -10,8 +10,7 @@ class SignInOrUp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
+    return Scaffold(
         body: SingleChildScrollView(
           child: Column(
             children: [
@@ -74,8 +73,7 @@ class SignInOrUp extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }
 

@@ -17,12 +17,27 @@ class DetailActuScreen extends StatefulWidget {
 class _DetailActuScreenState extends State<DetailActuScreen> {
   String? place;
 
+  double? _toDouble(dynamic value) {
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value.trim());
+    return null;
+  }
+
   Future<void> getPosition() async {
-    List<Placemark> placemarks = await placemarkFromCoordinates(
-        widget.report['latitude'], widget.report['longitude']);
-    setState(() {
-      place = placemarks.reversed.last.locality.toString();
-    });
+    final latitude = _toDouble(widget.report['latitude']);
+    final longitude = _toDouble(widget.report['longitude']);
+    if (latitude == null || longitude == null) return;
+
+    try {
+      List<Placemark> placemarks =
+          await placemarkFromCoordinates(latitude, longitude);
+      if (!mounted || placemarks.isEmpty) return;
+      setState(() {
+        place = placemarks.first.locality;
+      });
+    } catch (_) {
+      // Géocodage indisponible : on garde "..."
+    }
     // print(place);
   }
 
@@ -37,8 +52,7 @@ class _DetailActuScreenState extends State<DetailActuScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-        child: Scaffold(
+    return Scaffold(
       appBar: AppBar(
         title: const Text('Detail'),
       ),
@@ -112,7 +126,10 @@ class _DetailActuScreenState extends State<DetailActuScreen> {
                   const SizedBox(
                     height: 8,
                   ),
-                  Text(widget.report['description'],
+                  Text(
+                      (widget.report['description'] ?? '').toString().trim().isEmpty
+                          ? 'Aucune description'
+                          : widget.report['description'].toString(),
                       textAlign: TextAlign.center,
                       style: GoogleFonts.roboto(
                           color: const Color(0xFF000000),
@@ -144,6 +161,6 @@ class _DetailActuScreenState extends State<DetailActuScreen> {
               ))
         ],
       ),
-    ));
+    );
   }
 }

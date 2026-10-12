@@ -76,8 +76,7 @@ class _SendMailState extends State<SendMail> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-        child: Scaffold(
+    return Scaffold(
       appBar: AppBar(
         title: Text('Veuillez renseigner votre mail'),
       ),
@@ -143,6 +142,6 @@ class _SendMailState extends State<SendMail> {
               ),
             ],
           )),
-    ));
+    );
   }
 }

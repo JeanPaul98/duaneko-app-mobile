@@ -8,6 +8,8 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../constants/constants.dart';
+import '../../services/api_client.dart';
+import '../../widgets/phone_number_field.dart';
 import '../welcome/sign_in_or_up.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -29,8 +31,7 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-        child: Scaffold(
+    return Scaffold(
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -84,7 +85,7 @@ class _SignInScreenState extends State<SignInScreen> {
           ],
         ),
       ),
-    ));
+    );
   }
 }
 
@@ -101,19 +102,25 @@ class _fomulaire_connexionState extends State<fomulaire_connexion> {
   String password = '';
   final _formKey = GlobalKey<FormState>();
 
-  final TextEditingController _textEditingController = TextEditingController();
+  final PhoneNumberController _phoneController = PhoneNumberController();
   final TextEditingController _textEditingPassword = TextEditingController();
   SharedPreferences? sharedPreferences;
   bool isEmailCorrcet = false;
   bool isUserLoggedIn = false;
   late bool isVisible;
-  String? token;
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
     initSharedPref();
     isVisible = true;
+  }
+
+  @override
+  void dispose() {
+    _phoneController.dispose();
+    _textEditingPassword.dispose();
+    super.dispose();
   }
 
   void initSharedPref() async {
@@ -123,6 +130,7 @@ class _fomulaire_connexionState extends State<fomulaire_connexion> {
   Future<void> signUp() async {
     showDialog(
         context: context,
+        barrierDismissible: false,
         builder: (context) {
           return const Center(
             child: CircularProgressIndicator(),
@@ -132,7 +140,7 @@ class _fomulaire_connexionState extends State<fomulaire_connexion> {
     try {
       var response = await dio.post('${Endpoints.baseUrl}/auth/login',
           data: {
-            'phone_number': _textEditingController.text,
+            'phone_number': _phoneController.fullNumber,
             'password': _textEditingPassword.text,
           },
           options: Options(
@@ -143,30 +151,38 @@ class _fomulaire_connexionState extends State<fomulaire_connexion> {
                 'Accept': 'application/json',
               }));
 
-      if (response.statusCode == 200) {
-        Navigator.of(context).pop();
-        if (response.data['success'] == true) {
-          print(response.data['message']);
-          var mytoken = response.data['access_token'];
-          sharedPreferences!.setString('access_token', mytoken);
+      if (!mounted) return;
+      Navigator.of(context).pop();
 
-          Navigator.push(context,
-              MaterialPageRoute(builder: (context) => const HomeScreen()));
-        }
-      }
-
-      if (response.data['success'] == false) {
-        Navigator.of(context).pop();
-
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          padding: EdgeInsets.all(12),
-          backgroundColor: Colors.red,
-          content: Text('Téléphone ou mot de passe incorrect'),
-          duration: Duration(seconds: 5),
-        ));
+      if (response.statusCode == 200 && response.data['success'] == true) {
         print(response.data['message']);
+        await ApiClient.saveToken(response.data['access_token']);
+        if (!mounted) return;
+
+        Navigator.push(context,
+            MaterialPageRoute(builder: (context) => const HomeScreen()));
+        return;
       }
+
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        padding: EdgeInsets.all(12),
+        backgroundColor: Colors.red,
+        content: Text('Téléphone ou mot de passe incorrect'),
+        duration: Duration(seconds: 5),
+      ));
+      print(response.data);
     } on DioException catch (e) {
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        padding: const EdgeInsets.all(12),
+        backgroundColor: Colors.red,
+        content: Text(e.type == DioExceptionType.connectionError ||
+                e.type == DioExceptionType.connectionTimeout
+            ? 'Impossible de joindre le serveur. Vérifiez votre connexion.'
+            : 'Une erreur est survenue, veuillez réessayer.'),
+        duration: const Duration(seconds: 5),
+      ));
       print('Erreur:$e');
     }
   }
@@ -194,38 +210,10 @@ class _fomulaire_connexionState extends State<fomulaire_connexion> {
                 ),
                 Container(
                   margin: const EdgeInsets.only(top: 13),
-                  height: 50,
                   width: 264,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 2),
-                    child: TextFormField(
-                      keyboardType: TextInputType.phone,
-                      controller: _textEditingController,
-                      showCursor: true,
-                      onChanged: (value) {
-                        phone_number = value;
-                      },
-                      decoration: InputDecoration(
-                          focusedBorder: OutlineInputBorder(
-                              borderSide: const BorderSide(
-                                  color: kPrimaryColor, width: 1),
-                              borderRadius: BorderRadius.circular(15.0)),
-                          enabledBorder: OutlineInputBorder(
-                              borderSide: const BorderSide(
-                                  color: kPrimaryColor, width: 1),
-                              borderRadius: BorderRadius.circular(15.0)),
-                          hintText: '+21277888765',
-                          hintStyle: const TextStyle(
-                              fontSize: 14, color: Color(0xFF9BA2B1))),
-                      validator: (value) {
-                        if (isEmailCorrcet == false) {
-                          if (value == null || value.isEmpty) {
-                            return 'le champ ne doit pas etre vide';
-                          }
-                        }
-                        return null;
-                      },
-                    ),
+                    child: PhoneNumberField(controller: _phoneController),
                   ),
                 ),
               ],
@@ -369,27 +357,4 @@ class _fomulaire_connexionState extends State<fomulaire_connexion> {
     );
   }
 
-  void getUserConnect() async {
-    final dio = Dio();
-    try {
-      var response = await dio.get('${Endpoints.baseUrl}/auth/me',
-          options: Options(
-              followRedirects: false,
-              validateStatus: (status) => true,
-              headers: {
-                'Authorization': token,
-                'Content-type': 'application/json',
-                'Accept': 'application/json',
-              }));
-
-      print(response);
-      if (response.statusCode == 200) {
-        if (response.data['success'] == true) {
-          // print(response.data['access_token']);
-        }
-      }
-    } on DioException catch (e) {
-      print('Erreur:${e.response!.data}');
-    }
-  }
 }

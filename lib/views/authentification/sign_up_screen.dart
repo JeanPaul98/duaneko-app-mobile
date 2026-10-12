@@ -7,6 +7,7 @@ import 'package:quickalert/models/quickalert_type.dart';
 import 'package:quickalert/widgets/quickalert_dialog.dart';
 import '../../constants/constants.dart';
 import '../../constants/endpoints.dart';
+import '../../widgets/phone_number_field.dart';
 import '../welcome/sign_in_or_up.dart';
 
 class SignUpScreen extends StatelessWidget {
@@ -14,8 +15,7 @@ class SignUpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-        child: Scaffold(
+    return Scaffold(
       body: SingleChildScrollView(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
@@ -33,12 +33,13 @@ class SignUpScreen extends StatelessWidget {
                   top: 50,
                   left: 12,
                   child: IconButton(
-                      onPressed: (() => Get.to(SignInOrUp())),
-                      icon: const Icon(
-                        Icons.arrow_back,
-                        color: Colors.white,
-                        size: 41,
-                      )),
+                    onPressed: (() => Get.to(SignInOrUp())),
+                    icon: const Icon(
+                      Icons.arrow_back,
+                      color: Colors.white,
+                      size: 41,
+                    ),
+                  ),
                 ),
                 Positioned(
                   top: 15,
@@ -50,25 +51,21 @@ class SignUpScreen extends StatelessWidget {
             Card(
               elevation: 6,
               shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(25))),
+                borderRadius: BorderRadius.all(Radius.circular(25)),
+              ),
               shadowColor: Colors.white,
               child: SizedBox(
                 width: 350,
-                height: 610,
                 child: Container(
                   padding: const EdgeInsets.all(11.0),
-                  child: Column(
-                    children: const [
-                      formulaire_inscription(),
-                    ],
-                  ),
+                  child: Column(children: const [formulaire_inscription()]),
                 ),
               ),
-            )
+            ),
           ],
         ),
       ),
-    ));
+    );
   }
 }
 
@@ -83,13 +80,12 @@ class _formulaire_inscriptionState extends State<formulaire_inscription> {
   String first_name = '';
   String last_name = '';
   String email = '';
-  String telephone = '';
   String password = '';
   String confirmPassword = '';
 
   final TextEditingController textEditName = TextEditingController();
   final TextEditingController textEditingPassword = TextEditingController();
-  final TextEditingController textEditPhoneNumber = TextEditingController();
+  final PhoneNumberController phoneController = PhoneNumberController();
   final TextEditingController textEditFirstName = TextEditingController();
   final TextEditingController textEditEmail = TextEditingController();
 
@@ -106,6 +102,13 @@ class _formulaire_inscriptionState extends State<formulaire_inscription> {
   }
 
   final _formKey = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    phoneController.dispose();
+    super.dispose();
+  }
+
   void showAlert() {
     QuickAlert.show(
       title: "Inscription",
@@ -116,36 +119,83 @@ class _formulaire_inscriptionState extends State<formulaire_inscription> {
     );
   }
 
+  void showError(String message) {
+    QuickAlert.show(
+      title: "Inscription",
+      context: context,
+      type: QuickAlertType.error,
+      text: message,
+      confirmBtnColor: const Color(0xFF006D33),
+    );
+  }
+
+  // Traduit les erreurs de validation Laravel (422) en messages lisibles.
+  String _validationMessage(Map errors) {
+    const messages = {
+      'phone_number': 'Ce numéro de téléphone est déjà utilisé.',
+      'email': "L'adresse e-mail n'est pas valide.",
+      'password': 'Le mot de passe doit contenir entre 6 et 20 caractères.',
+      'first_name': 'Le prénom doit contenir entre 2 et 30 caractères.',
+      'last_name': 'Le nom est obligatoire.',
+    };
+    return errors.keys
+        .map((field) => messages[field] ?? (errors[field] as List).first)
+        .join('\n');
+  }
+
+  bool isSubmitting = false;
+
   Future<void> signUp() async {
+    if (isSubmitting) return;
+    setState(() => isSubmitting = true);
+
     final dio = Dio();
     try {
-      var response = await dio.post('${Endpoints.baseUrl}/auth/register',
-          data: {
-            'first_name': textEditFirstName.text,
-            'last_name': textEditName.text,
-            'email': textEditEmail.text,
-            'phone_number': textEditPhoneNumber.text,
-            'password': textEditingPassword.text,
-            'password_confirmation': textEditingPassword.text,
+      var response = await dio.post(
+        '${Endpoints.baseUrl}/auth/register',
+        data: {
+          'first_name': textEditFirstName.text.trim(),
+          'last_name': textEditName.text.trim(),
+          'email': textEditEmail.text.trim(),
+          'phone_number': phoneController.fullNumber,
+          'password': textEditingPassword.text,
+          'password_confirmation': textEditingPassword.text,
+        },
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
           },
-          options: Options(
-              followRedirects: false,
-              validateStatus: (status) {
-                return status! < 500;
-              },
-              headers: {
-                'Content-type': 'application/json',
-                'Accept': 'application/json',
-              }));
+          headers: {
+            'Content-type': 'application/json',
+            'Accept': 'application/json',
+          },
+        ),
+      );
+
+      if (!mounted) return;
       if (response.statusCode == 201) {
-        Navigator.push(
-            context, MaterialPageRoute(builder: (context) => SignInScreen()));
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => SignInScreen()),
+        );
         showAlert();
+      } else if (response.statusCode == 422 && response.data['errors'] is Map) {
+        showError(_validationMessage(response.data['errors']));
       } else {
-        Navigator.of(context).pop();
+        showError("L'inscription a échoué. Veuillez réessayer.");
       }
     } on DioException catch (e) {
-      print('Erreur:$e');
+      debugPrint('Erreur inscription: ${e.type} ${e.response?.statusCode}');
+      if (!mounted) return;
+      showError(
+        e.type == DioExceptionType.connectionError ||
+                e.type == DioExceptionType.connectionTimeout
+            ? 'Impossible de joindre le serveur. Vérifiez votre connexion.'
+            : 'Une erreur est survenue (${e.type.name}${e.response?.statusCode != null ? ' ${e.response!.statusCode}' : ''}). ${e.message ?? ''}',
+      );
+    } finally {
+      if (mounted) setState(() => isSubmitting = false);
     }
   }
 
@@ -153,202 +203,208 @@ class _formulaire_inscriptionState extends State<formulaire_inscription> {
   Widget build(BuildContext context) {
     return Container(
       child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    margin: const EdgeInsets.only(left: 6),
-                    child: Text(
-                      'Prenom',
-                      style: GoogleFonts.roboto(
-                          color: const Color(0xFF38385E),
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold),
+        key: _formKey,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  margin: const EdgeInsets.only(left: 6),
+                  child: Text(
+                    'Prenom',
+                    style: GoogleFonts.roboto(
+                      color: const Color(0xFF38385E),
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                  Container(
-                      margin: const EdgeInsets.only(top: 5),
-                      height: 50,
-                      width: 264,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: textform(),
-                      )),
-                ],
-              ),
-              const SizedBox(
-                height: 10.0,
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    margin: const EdgeInsets.only(left: 6),
-                    child: Text(
-                      'Nom',
-                      style: GoogleFonts.roboto(
-                          color: const Color(0xFF38385E),
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold),
+                ),
+                Container(
+                  margin: const EdgeInsets.only(top: 5),
+                  width: 264,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: textform(),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10.0),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  margin: const EdgeInsets.only(left: 6),
+                  child: Text(
+                    'Nom',
+                    style: GoogleFonts.roboto(
+                      color: const Color(0xFF38385E),
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                  Container(
-                    margin: const EdgeInsets.only(top: 5),
-                    height: 50,
-                    width: 264,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                      child: textformName(),
+                ),
+                Container(
+                  margin: const EdgeInsets.only(top: 5),
+                  width: 264,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: textformName(),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10.0),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  margin: const EdgeInsets.only(left: 6),
+                  child: Text(
+                    'Email',
+                    style: GoogleFonts.roboto(
+                      color: const Color(0xFF38385E),
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(
-                height: 10.0,
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    margin: const EdgeInsets.only(left: 6),
-                    child: Text(
-                      'Email',
-                      style: GoogleFonts.roboto(
-                          color: const Color(0xFF38385E),
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold),
+                ),
+                Container(
+                  margin: const EdgeInsets.only(top: 5),
+                  width: 264,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: textformEmail(),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10.0),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  margin: const EdgeInsets.only(left: 6),
+                  child: Text(
+                    'Telephone',
+                    style: GoogleFonts.roboto(
+                      color: const Color(0xFF38385E),
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                  Container(
-                    margin: const EdgeInsets.only(top: 5),
-                    height: 50,
-                    width: 264,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                      child: textformEmail(),
+                ),
+                Container(
+                  margin: const EdgeInsets.only(top: 5),
+                  width: 264,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: PhoneNumberField(controller: phoneController),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10.0),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  margin: const EdgeInsets.only(left: 6),
+                  child: Text(
+                    'Mot de Passe',
+                    style: GoogleFonts.roboto(
+                      color: const Color(0xFF38385E),
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(
-                height: 10.0,
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    margin: const EdgeInsets.only(left: 6),
-                    child: Text(
-                      'Telephone',
-                      style: GoogleFonts.roboto(
-                          color: const Color(0xFF38385E),
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold),
+                ),
+                Container(
+                  margin: const EdgeInsets.only(top: 5),
+                  width: 264,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: formpass(),
+                  ),
+                ),
+                const SizedBox(height: 13.0),
+                Container(
+                  margin: const EdgeInsets.only(left: 6),
+                  child: Text(
+                    'Confirmer Mot de Passe',
+                    style: GoogleFonts.roboto(
+                      color: const Color(0xFF38385E),
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                  Container(
-                    margin: const EdgeInsets.only(top: 5),
-                    height: 50,
-                    width: 264,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                      child: textforms(),
+                ),
+                Container(
+                  margin: const EdgeInsets.only(top: 5),
+                  width: 264,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: textforPassword(),
+                  ),
+                ),
+                const SizedBox(height: 17.0),
+                ElevatedButton(
+                  onPressed: isSubmitting
+                      ? null
+                      : () {
+                          if (_formKey.currentState!.validate()) {
+                            signUp();
+                            // ScaffoldMessenger.of(context)
+                            //     .showSnackBar(const SnackBar(
+                            //   padding: EdgeInsets.all(12),
+                            //   backgroundColor: kPrimaryColor,
+                            //   content: Text('Inscription réussie avec succés!'),
+                            //   duration: Duration(seconds: 2),
+                            // ));
+                            // Navigator.push(
+                            //   context,
+                            //   MaterialPageRoute(
+                            //       builder: (context) => const SignInScreen()),
+                            // );
+                          }
+                        },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: kPrimaryColor,
+                    disabledBackgroundColor: kPrimaryColor.withValues(
+                      alpha: 0.6,
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(
-                height: 10.0,
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    margin: const EdgeInsets.only(left: 6),
-                    child: Text(
-                      'Mot de Passe',
-                      style: GoogleFonts.roboto(
-                          color: const Color(0xFF38385E),
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold),
+                    padding: const EdgeInsets.all(8.0),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15.0),
                     ),
+                    minimumSize: const Size(264, 50),
                   ),
-                  Container(
-                    margin: const EdgeInsets.only(top: 5),
-                    height: 50,
-                    width: 264,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                      child: formpass(),
-                    ),
-                  ),
-                  const SizedBox(
-                    height: 13.0,
-                  ),
-                  Container(
-                    margin: const EdgeInsets.only(left: 6),
-                    child: Text(
-                      'Confirmer Mot de Passe',
-                      style: GoogleFonts.roboto(
-                          color: const Color(0xFF38385E),
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                  Container(
-                    margin: const EdgeInsets.only(top: 5),
-                    height: 50,
-                    width: 264,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                      child: textforPassword(),
-                    ),
-                  ),
-                  const SizedBox(
-                    height: 17.0,
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        signUp();
-                        // ScaffoldMessenger.of(context)
-                        //     .showSnackBar(const SnackBar(
-                        //   padding: EdgeInsets.all(12),
-                        //   backgroundColor: kPrimaryColor,
-                        //   content: Text('Inscription réussie avec succés!'),
-                        //   duration: Duration(seconds: 2),
-                        // ));
-                        // Navigator.push(
-                        //   context,
-                        //   MaterialPageRoute(
-                        //       builder: (context) => const SignInScreen()),
-                        // );
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: kPrimaryColor,
-                      padding: const EdgeInsets.all(8.0),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15.0)),
-                      minimumSize: const Size(264, 50),
-                    ),
-                    child: Text(
-                      'Inscription',
-                      style: GoogleFonts.roboto(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          )),
+                  child: isSubmitting
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : Text(
+                          'Inscription',
+                          style: GoogleFonts.roboto(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -369,11 +425,13 @@ class _formulaire_inscriptionState extends State<formulaire_inscription> {
               : const Icon(Icons.visibility_off),
         ),
         focusedBorder: OutlineInputBorder(
-            borderSide: const BorderSide(color: kPrimaryColor, width: 1),
-            borderRadius: BorderRadius.circular(15.0)),
+          borderSide: const BorderSide(color: kPrimaryColor, width: 1),
+          borderRadius: BorderRadius.circular(15.0),
+        ),
         enabledBorder: OutlineInputBorder(
-            borderSide: const BorderSide(color: kPrimaryColor, width: 1),
-            borderRadius: BorderRadius.circular(15.0)),
+          borderSide: const BorderSide(color: kPrimaryColor, width: 1),
+          borderRadius: BorderRadius.circular(15.0),
+        ),
         hintText: 'Your password',
         hintStyle: const TextStyle(fontSize: 14, color: Color(0xFF9BA2B1)),
         // border: InputBorder.none,
@@ -382,6 +440,9 @@ class _formulaire_inscriptionState extends State<formulaire_inscription> {
       validator: (value) {
         if (value == null || value.length < 6) {
           return 'le mot de passe doit contenir au moins 6 caractéres';
+        }
+        if (value.length > 20) {
+          return 'le mot de passe ne doit pas dépasser 20 caractéres';
         }
 
         return null;
@@ -394,25 +455,28 @@ class _formulaire_inscriptionState extends State<formulaire_inscription> {
     return TextFormField(
       autovalidateMode: AutovalidateMode.onUserInteraction,
       decoration: InputDecoration(
-          suffixIcon: IconButton(
-            color: kPrimaryColor,
-            onPressed: () {
-              setState(() {
-                isVisibles = !isVisibles;
-              });
-            },
-            icon: isVisibles
-                ? const Icon(Icons.visibility)
-                : const Icon(Icons.visibility_off),
-          ),
-          focusedBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: kPrimaryColor, width: 1),
-              borderRadius: BorderRadius.circular(15.0)),
-          enabledBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: kPrimaryColor, width: 1),
-              borderRadius: BorderRadius.circular(15.0)),
-          hintText: 'Confirm password',
-          hintStyle: const TextStyle(fontSize: 14, color: Color(0xFF9BA2B1))),
+        suffixIcon: IconButton(
+          color: kPrimaryColor,
+          onPressed: () {
+            setState(() {
+              isVisibles = !isVisibles;
+            });
+          },
+          icon: isVisibles
+              ? const Icon(Icons.visibility)
+              : const Icon(Icons.visibility_off),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderSide: const BorderSide(color: kPrimaryColor, width: 1),
+          borderRadius: BorderRadius.circular(15.0),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderSide: const BorderSide(color: kPrimaryColor, width: 1),
+          borderRadius: BorderRadius.circular(15.0),
+        ),
+        hintText: 'Confirm password',
+        hintStyle: const TextStyle(fontSize: 14, color: Color(0xFF9BA2B1)),
+      ),
       obscureText: isVisibles,
       validator: (value) {
         if (confirmPassword != password) {
@@ -435,14 +499,17 @@ class _formulaire_inscriptionState extends State<formulaire_inscription> {
       },
       keyboardType: TextInputType.name,
       decoration: InputDecoration(
-          focusedBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: kPrimaryColor, width: 1),
-              borderRadius: BorderRadius.circular(15.0)),
-          enabledBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: kPrimaryColor, width: 1),
-              borderRadius: BorderRadius.circular(15.0)),
-          hintText: 'kilawate',
-          hintStyle: const TextStyle(fontSize: 14, color: Color(0xFF9BA2B1))),
+        focusedBorder: OutlineInputBorder(
+          borderSide: const BorderSide(color: kPrimaryColor, width: 1),
+          borderRadius: BorderRadius.circular(15.0),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderSide: const BorderSide(color: kPrimaryColor, width: 1),
+          borderRadius: BorderRadius.circular(15.0),
+        ),
+        hintText: 'kilawate',
+        hintStyle: const TextStyle(fontSize: 14, color: Color(0xFF9BA2B1)),
+      ),
       validator: (value) {
         if (value == null || value.isEmpty) {
           return 'le champ ne doit pas etre vide';
@@ -463,17 +530,23 @@ class _formulaire_inscriptionState extends State<formulaire_inscription> {
       },
       keyboardType: TextInputType.emailAddress,
       decoration: InputDecoration(
-          focusedBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: kPrimaryColor, width: 1),
-              borderRadius: BorderRadius.circular(15.0)),
-          enabledBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: kPrimaryColor, width: 1),
-              borderRadius: BorderRadius.circular(15.0)),
-          hintText: 'kilawate@gmail.com',
-          hintStyle: const TextStyle(fontSize: 14, color: Color(0xFF9BA2B1))),
+        focusedBorder: OutlineInputBorder(
+          borderSide: const BorderSide(color: kPrimaryColor, width: 1),
+          borderRadius: BorderRadius.circular(15.0),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderSide: const BorderSide(color: kPrimaryColor, width: 1),
+          borderRadius: BorderRadius.circular(15.0),
+        ),
+        hintText: 'kilawate@gmail.com',
+        hintStyle: const TextStyle(fontSize: 14, color: Color(0xFF9BA2B1)),
+      ),
       validator: (value) {
-        if (value == null || value.isEmpty) {
+        if (value == null || value.trim().isEmpty) {
           return 'le champ ne doit pas etre vide';
+        }
+        if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value.trim())) {
+          return "l'adresse e-mail n'est pas valide";
         }
 
         return null;
@@ -487,41 +560,23 @@ class _formulaire_inscriptionState extends State<formulaire_inscription> {
       controller: textEditFirstName,
       autovalidateMode: AutovalidateMode.onUserInteraction,
       decoration: InputDecoration(
-          focusedBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: kPrimaryColor, width: 1),
-              borderRadius: BorderRadius.circular(15.0)),
-          enabledBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: kPrimaryColor, width: 1),
-              borderRadius: BorderRadius.circular(15.0)),
-          hintText: 'E.g. John Smith',
-          hintStyle: const TextStyle(fontSize: 14, color: Color(0xFF9BA2B1))),
+        focusedBorder: OutlineInputBorder(
+          borderSide: const BorderSide(color: kPrimaryColor, width: 1),
+          borderRadius: BorderRadius.circular(15.0),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderSide: const BorderSide(color: kPrimaryColor, width: 1),
+          borderRadius: BorderRadius.circular(15.0),
+        ),
+        hintText: 'E.g. John Smith',
+        hintStyle: const TextStyle(fontSize: 14, color: Color(0xFF9BA2B1)),
+      ),
       validator: (value) {
-        if (value!.isEmpty) {
+        if (value == null || value.trim().isEmpty) {
           return 'le champ ne doit pas etre vide';
         }
-        return null;
-      },
-      onChanged: (value) => first_name = value,
-    );
-  }
-
-  TextFormField textforms() {
-    return TextFormField(
-      keyboardType: TextInputType.phone,
-      controller: textEditPhoneNumber,
-      autovalidateMode: AutovalidateMode.onUserInteraction,
-      decoration: InputDecoration(
-          focusedBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: kPrimaryColor, width: 1),
-              borderRadius: BorderRadius.circular(15.0)),
-          enabledBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: kPrimaryColor, width: 1),
-              borderRadius: BorderRadius.circular(15.0)),
-          hintText: '+22377887888',
-          hintStyle: const TextStyle(fontSize: 14, color: Color(0xFF9BA2B1))),
-      validator: (value) {
-        if (value!.isEmpty) {
-          return 'le champ ne doit pas etre vide';
+        if (value.trim().length < 2 || value.trim().length > 30) {
+          return 'le prénom doit contenir entre 2 et 30 caractéres';
         }
         return null;
       },

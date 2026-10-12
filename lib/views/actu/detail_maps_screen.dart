@@ -11,14 +11,30 @@ class DetailMapsScreen extends StatefulWidget {
   State<DetailMapsScreen> createState() => _DetailMapsScreenState();
 }
 
+double? _toDouble(dynamic value) {
+  if (value is num) return value.toDouble();
+  if (value is String) return double.tryParse(value.trim());
+  return null;
+}
+
 class _DetailMapsScreenState extends State<DetailMapsScreen> {
   @override
   Widget build(BuildContext context) {
-    final double latitude = widget.report['latitude'];
-    final double longitude = widget.report['longitude'];
+    final double? latitude = _toDouble(widget.report['latitude']);
+    final double? longitude = _toDouble(widget.report['longitude']);
 
-    return SafeArea(
-      child: Scaffold(
+    if (latitude == null || longitude == null) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Carte'),
+        ),
+        body: const Center(
+          child: Text('Position non disponible pour ce signalement.'),
+        ),
+      );
+    }
+
+    return Scaffold(
         appBar: AppBar(
           title: const Text('Carte'),
         ),
@@ -51,7 +67,6 @@ class _DetailMapsScreenState extends State<DetailMapsScreen> {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 }

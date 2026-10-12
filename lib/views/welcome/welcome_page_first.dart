@@ -11,8 +11,7 @@ class WelcomePageFirst extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-        child: Scaffold(
+    return Scaffold(
       body: SingleChildScrollView(
         child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
           Stack(
@@ -169,6 +168,6 @@ class WelcomePageFirst extends StatelessWidget {
                       ))))
         ]),
       ),
-    ));
+    );
   }
 }

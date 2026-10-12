@@ -2,8 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:duaneko_2/constants/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import '../../constants/endpoints.dart';
+import '../../services/api_client.dart';
 
 class StatistiquesScreen extends StatefulWidget {
   const StatistiquesScreen({super.key});
@@ -13,231 +12,139 @@ class StatistiquesScreen extends StatefulWidget {
 }
 
 class _StatistiquesScreenState extends State<StatistiquesScreen> {
-  List reports = [];
-  List reportsUsers = [];
-  List reportsStateUser = [];
-  List reportsState = [];
-
-  List users = [];
-  bool isCircular = false;
-  String token = '';
-  SharedPreferences? sharedPreferences;
+  int totalCount = 0;
+  int doneCount = 0;
+  int mineCount = 0;
+  int mineDoneCount = 0;
+  bool loading = true;
+  bool failed = false;
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
-      sharedPreferences = await SharedPreferences.getInstance();
-      token = sharedPreferences!.getString('access_token')!;
-
-      getAllReportUser();
-      getStateReportsUser();
-      getStateReports();
-    });
-
-    getAllReport();
-    // getAllUsers();
+    getStats();
   }
 
-  Future getAllReport() async {
-    final dio = Dio();
+  // GET /auth/reports/stats : compteurs calculés côté serveur sur l'ensemble
+  // des signalements (et non plus sur une page de 50 côté client).
+  Future<void> getStats() async {
     try {
-      final res = await dio.get('${Endpoints.baseUrl}/auth/reports/all',
-          options: Options(responseType: ResponseType.json, method: "GET"));
-      // print(res.data);
+      final res = await ApiClient.dio.get('/auth/reports/stats');
+      final stats = res.data['stats'] as Map<String, dynamic>;
+
+      if (!mounted) return;
       setState(() {
-        reports = res.data['reports'] as List;
+        totalCount = stats['total'] as int;
+        doneCount = stats['done'] as int;
+        mineCount = stats['mine'] as int;
+        mineDoneCount = stats['mine_done'] as int;
+        failed = false;
+        loading = false;
       });
     } on DioException catch (e) {
-      print(e);
-    }
-    return null;
-  }
-
-  Future getAllReportUser() async {
-    final dio = Dio();
-    dio.options.headers["Authorization"] = "Bearer $token";
-    try {
-      var res = await dio.get('${Endpoints.baseUrl}/auth/reports',
-          options: Options(responseType: ResponseType.json, method: "GET"));
-
+      debugPrint('Erreur statistiques: ${e.response?.statusCode}');
+      if (!mounted) return;
       setState(() {
-        reportsUsers = res.data['reports'] as List;
-        print(reportsUsers);
+        failed = true;
+        loading = false;
       });
-    } on DioException catch (e) {
-      print(e);
     }
-    return null;
   }
-
-  Future getStateReportsUser() async {
-    final dio = Dio();
-    dio.options.headers["Authorization"] = "Bearer $token";
-    try {
-      var res = await dio.get('${Endpoints.baseUrl}/auth/reports/state',
-          options: Options(responseType: ResponseType.json, method: "GET"));
-
-      setState(() {
-        reportsStateUser = res.data['reports'] as List;
-      });
-    } on DioException catch (e) {
-      print(e);
-    }
-    return null;
-  }
-
-  Future getStateReports() async {
-    final dio = Dio();
-
-    try {
-      var res = await dio.get('${Endpoints.baseUrl}/auth/reports/state/all',
-          options: Options(responseType: ResponseType.json, method: "GET"));
-
-      setState(() {
-        reportsState = res.data['reports'] as List;
-      });
-    } on DioException catch (e) {
-      print(e);
-    }
-    return null;
-  }
-
-  // Future getAllUsers() async {
-  //   final dio = Dio();
-  //   try {
-  //     final resp = await dio.get('${Endpoints.baseUrl}/auth/users/all',
-  //         options: Options(responseType: ResponseType.json, method: "GET"));
-  //     // print(resp.data);
-  //     setState(() {
-  //       users = resp.data['users'] as List;
-  //       // print(users);
-  //     });
-  //   } on DioError catch (e) {
-  //     print(e);
-  //   }
-  //   return null;
-  // }
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-        child: Scaffold(
+    return Scaffold(
       appBar: AppBar(
         title: const Text('Statistiques'),
       ),
-      body: Column(children: [
-        SizedBox(
-          height: 109,
-          child: Card(
-            elevation: 4,
-            child: ListTile(
-              leading: const Icon(
-                Icons.report,
-                color: kPrimaryColor,
+      body: RefreshIndicator(
+        onRefresh: getStats,
+        // ListView (défilable) : plus de dépassement sur petits écrans.
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (failed)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  'Impossible de charger les statistiques. Tirez pour réessayer.',
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
               ),
-              title: Container(
-                margin: const EdgeInsets.only(top: 10),
-                child: Text('Mes Signalements :',
-                    style: GoogleFonts.roboto(
-                        color: const Color(0xFF000000),
-                        fontSize: 20,
-                        fontWeight: FontWeight.w400)),
+            _StatCard(
+                icon: Icons.report,
+                label: 'Mes signalements',
+                value: mineCount,
+                loading: loading),
+            _StatCard(
+                icon: Icons.check_circle,
+                label: 'Mes signalements ramassés',
+                value: mineDoneCount,
+                loading: loading),
+            _StatCard(
+                icon: Icons.report,
+                label: 'Signalements (tous)',
+                value: totalCount,
+                loading: loading),
+            _StatCard(
+                icon: Icons.check_circle,
+                label: 'Ramassés (tous)',
+                value: doneCount,
+                loading: loading),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  const _StatCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.loading,
+  });
+
+  final IconData icon;
+  final String label;
+  final int value;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 4,
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Icon(icon, color: kPrimaryColor, size: 30),
+            const SizedBox(width: 16),
+            // Expanded + retour à la ligne : le libellé ne déborde plus.
+            Expanded(
+              child: Text(
+                label,
+                style: GoogleFonts.roboto(
+                    fontSize: 17, fontWeight: FontWeight.w400),
               ),
-              subtitle: Text(reportsUsers.length.toString(),
-                  style: GoogleFonts.roboto(
-                      color: const Color(0xFF000000),
-                      fontSize: 27,
-                      fontWeight: FontWeight.w400)),
             ),
-          ),
-        ),
-        const SizedBox(
-          height: 5,
-        ),
-        SizedBox(
-          height: 109,
-          child: Card(
-            elevation: 4,
-            child: ListTile(
-              leading: const Icon(
-                Icons.check_circle,
-                color: kPrimaryColor,
-              ),
-              title: Container(
-                margin: const EdgeInsets.only(top: 10),
-                child: Text('Mes Signalements Ramassés :',
+            const SizedBox(width: 12),
+            loading
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+                : Text(
+                    '$value',
                     style: GoogleFonts.roboto(
-                        color: const Color(0xFF000000),
-                        fontSize: 20,
-                        fontWeight: FontWeight.w400)),
-              ),
-              subtitle: Text(reportsStateUser.length.toString(),
-                  style: GoogleFonts.roboto(
-                      color: const Color(0xFF000000),
-                      fontSize: 27,
-                      fontWeight: FontWeight.w400)),
-            ),
-          ),
+                        fontSize: 27, fontWeight: FontWeight.w600),
+                  ),
+          ],
         ),
-        const SizedBox(
-          height: 5,
-        ),
-        SizedBox(
-          height: 109,
-          child: Card(
-            elevation: 4,
-            child: ListTile(
-              leading: const Icon(
-                Icons.report,
-                color: kPrimaryColor,
-              ),
-              title: Container(
-                margin: const EdgeInsets.only(top: 10),
-                child: Text('Signalements :',
-                    style: GoogleFonts.roboto(
-                        color: const Color(0xFF000000),
-                        fontSize: 20,
-                        fontWeight: FontWeight.w400)),
-              ),
-              subtitle: Text(reports.length.toString(),
-                  style: GoogleFonts.roboto(
-                      color: const Color(0xFF000000),
-                      fontSize: 27,
-                      fontWeight: FontWeight.w400)),
-            ),
-          ),
-        ),
-        const SizedBox(
-          height: 5,
-        ),
-        SizedBox(
-          height: 109,
-          child: Card(
-            elevation: 4,
-            child: ListTile(
-              leading: const Icon(
-                Icons.check_circle,
-                color: kPrimaryColor,
-              ),
-              title: Container(
-                margin: const EdgeInsets.only(top: 10),
-                child: Text('Ramassés :',
-                    style: GoogleFonts.roboto(
-                        color: const Color(0xFF000000),
-                        fontSize: 20,
-                        fontWeight: FontWeight.w400)),
-              ),
-              subtitle: Text(reportsState.length.toString(),
-                  style: GoogleFonts.roboto(
-                      color: const Color(0xFF000000),
-                      fontSize: 27,
-                      fontWeight: FontWeight.w400)),
-            ),
-          ),
-        ),
-      ]),
-    ));
+      ),
+    );
   }
 }

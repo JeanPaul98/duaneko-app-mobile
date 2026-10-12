@@ -7,8 +7,7 @@ class MyAccountScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-        child: Scaffold(
+    return Scaffold(
       appBar: AppBar(
         title: const Text('Profile'),
       ),
@@ -62,6 +61,6 @@ class MyAccountScreen extends StatelessWidget {
           ),
         ],
       ),
-    ));
+    );
   }
 }

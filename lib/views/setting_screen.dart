@@ -3,9 +3,10 @@ import 'package:dio/dio.dart';
 import 'package:duaneko_2/constants/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../constants/endpoints.dart';
+import '../services/api_client.dart';
 import 'authentification/sign_in_screen.dart';
 import 'profile/statistiques_screen.dart';
+import 'dart:convert';
 import 'dart:core';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -17,65 +18,47 @@ class SettingScreen extends StatefulWidget {
 }
 
 class _SettingScreenState extends State<SettingScreen> {
-  String token = '';
-  SharedPreferences? sharedPreferences;
-
   Map<String, dynamic> userInfo = <String, dynamic>{};
   var timer;
 
-  void logOut() async {
-    final dio = Dio();
+  static const _cacheKey = 'user_info_cache';
+
+  /// Affiche tout de suite le dernier profil connu, avant la réponse du serveur.
+  Future<void> _loadCachedUser() async {
     try {
-      await dio.post('${Endpoints.baseUrl}/auth/logout',
-          options: Options(
-              followRedirects: false,
-              validateStatus: (status) => true,
-              headers: {
-                'Content-type': 'application/json',
-                'Accept': 'application/json',
-              }));
-    } on DioException catch (e) {
-      print('Erreur:$e');
-    }
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_cacheKey);
+      if (raw == null || !mounted || userInfo.isNotEmpty) return;
+      setState(() => userInfo = jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {}
   }
 
-  void getUserConnect() async {
-    final dio = Dio();
-
-    dio.options.headers["Authorization"] = "Bearer $token";
+  Future<void> getUserConnect() async {
     try {
-      Response response = await dio.get(
-        '${Endpoints.baseUrl}/auth/me',
-      );
+      Response response = await ApiClient.dio.get('/auth/me');
 
-      setState(() {
-        userInfo = response.data['user'] as Map<String, dynamic>;
-
-        print(userInfo);
-      });
+      if (!mounted) return;
+      final user = response.data['user'] as Map<String, dynamic>;
+      setState(() => userInfo = user);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_cacheKey, jsonEncode(user));
     } on DioException catch (e) {
-      print('Erreur:${e.response!.data}');
+      debugPrint('Erreur /auth/me: ${e.response?.statusCode}');
     }
   }
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
-      sharedPreferences = await SharedPreferences.getInstance();
-      token = sharedPreferences!.getString('access_token')!;
-
-        getUserConnect();
-
-    });
+    _loadCachedUser();
+    getUserConnect();
   }
 
 
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
+    return Scaffold(
         appBar: AppBar(
           leading: Container(),
           title: const Text("Paramètres"),
@@ -158,9 +141,10 @@ class _SettingScreenState extends State<SettingScreen> {
             ProfileMenu(
               icon: const Icon(Icons.logout),
               text: 'Deconnexion',
-              press: () {
-                logOut();
-                sharedPreferences!.remove('access_token');
+              press: () async {
+                await ApiClient.logout();
+                (await SharedPreferences.getInstance()).remove(_cacheKey);
+                if (!context.mounted) return;
 
                 Navigator.push(
                   context,
@@ -170,8 +154,7 @@ class _SettingScreenState extends State<SettingScreen> {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 }
 

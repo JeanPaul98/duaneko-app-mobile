@@ -71,8 +71,7 @@ class _CodeVerificationState extends State<CodeVerification> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
+    return Scaffold(
           appBar: AppBar(
             title: const Text('Code de validation'),
           ),
@@ -136,7 +135,6 @@ class _CodeVerificationState extends State<CodeVerification> {
                     ),
                   ),
                 ],
-              ))),
-    );
+              )));
   }
 }

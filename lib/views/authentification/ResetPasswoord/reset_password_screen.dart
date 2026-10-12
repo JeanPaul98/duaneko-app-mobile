@@ -80,8 +80,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
+    return Scaffold(
           appBar: AppBar(
             title: const Text('Changer votre mot de passe'),
           ),
@@ -197,7 +196,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     ),
                   ),
                 ],
-              ))),
-    );
+              )));
   }
 }
