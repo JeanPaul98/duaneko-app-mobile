@@ -5,11 +5,7 @@ class ResetPassword extends Equatable {
   final String? email;
   final String? code;
 
-  const ResetPassword({
-    this.id,
-    this.email,
-    this.code,
-  });
+  const ResetPassword({this.id, this.email, this.code});
 
   factory ResetPassword.fromJson(Map<String, dynamic> json) {
     return ResetPassword(

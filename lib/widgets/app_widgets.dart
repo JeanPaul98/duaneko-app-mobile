@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../l10n/l10n.dart';
 
 import '../theme/app_theme.dart';
 
@@ -305,13 +306,14 @@ class StatusBadge extends StatelessWidget {
   const StatusBadge(this.status, {super.key});
 
   /// Libellé français et couleur d'un statut renvoyé par l'API.
-  (String, Color) _resolve(ColorScheme scheme) {
+  (String, Color) _resolve(BuildContext context, ColorScheme scheme) {
+    final l10n = context.l10n;
     final s = status.trim().toLowerCase().replaceAll(' ', '_');
     if (s.isEmpty || s == 'pending' || s.contains('attente')) {
-      return ('En attente', const Color(0xFFD98200));
+      return (l10n.statusPending, const Color(0xFFD98200));
     }
     if (s == 'in_progress' || s == 'processing' || s.contains('cours')) {
-      return ('En cours', const Color(0xFF2563EB));
+      return (l10n.statusInProgress, const Color(0xFF2563EB));
     }
     if (s == 'done' ||
         s == 'collected' ||
@@ -321,13 +323,13 @@ class StatusBadge extends StatelessWidget {
         s.contains('termin') ||
         s.contains('trait') ||
         s.contains('solu')) {
-      return ('Ramassé', scheme.primary);
+      return (l10n.statusDone, scheme.primary);
     }
     if (s == 'rejected' || s == 'refused' || s.contains('rejet')) {
-      return ('Rejeté', scheme.error);
+      return (l10n.statusRejected, scheme.error);
     }
     if (s == 'cancelled' || s == 'canceled' || s.contains('annul')) {
-      return ('Annulé', scheme.outline);
+      return (l10n.statusCancelled, scheme.outline);
     }
     // Statut inconnu : on l'affiche tel quel, lisible.
     final readable = status.trim().replaceAll('_', ' ');
@@ -336,7 +338,7 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (label, color) = _resolve(Theme.of(context).colorScheme);
+    final (label, color) = _resolve(context, Theme.of(context).colorScheme);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
@@ -370,14 +372,14 @@ class StatusBadge extends StatelessWidget {
 }
 
 /// Libellé lisible d'un type de signalement renvoyé par l'API.
-String reportTypeLabel(String? type) {
+String reportTypeLabel(BuildContext context, String? type) {
   switch ((type ?? '').toLowerCase()) {
     case 'depots sauvages':
-      return 'Dépôt sauvage';
+      return context.l10n.typeDumping;
     case 'cannivaux bouches':
-      return 'Caniveau bouché';
+      return context.l10n.typeGutter;
     default:
-      return (type == null || type.isEmpty) ? 'Signalement' : type;
+      return (type == null || type.isEmpty) ? context.l10n.reportGeneric : type;
   }
 }
 
@@ -452,7 +454,7 @@ Future<void> showAppDialog(
                 Navigator.pop(dialogContext);
                 onClose?.call();
               },
-              child: const Text('OK'),
+              child: Text(dialogContext.l10n.ok),
             ),
           ],
         ),

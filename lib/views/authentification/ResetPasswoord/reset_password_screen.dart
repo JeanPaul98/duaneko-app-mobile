@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../../l10n/l10n.dart';
 
 import '../../../constants/endpoints.dart';
 import '../../../widgets/app_widgets.dart';
@@ -54,9 +55,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       if (response.statusCode == 200) {
         await showAppDialog(
           context,
-          title: 'Mot de passe modifié',
-          message:
-              'Votre mot de passe a été changé. Vous pouvez vous connecter.',
+          title: context.l10n.resetSuccessTitle,
+          message: context.l10n.resetSuccessMessage,
           success: true,
         );
         if (!mounted) return;
@@ -68,9 +68,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       } else {
         showAppDialog(
           context,
-          title: 'Échec',
-          message:
-              'Le mot de passe n\'a pas pu être changé. Le code a peut-être expiré.',
+          title: context.l10n.resetFailedTitle,
+          message: context.l10n.resetFailedMessage,
         );
       }
     } on DioException catch (e) {
@@ -78,8 +77,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       if (mounted) {
         showAppDialog(
           context,
-          title: 'Connexion impossible',
-          message: 'Impossible de joindre le serveur. Réessayez plus tard.',
+          title: context.l10n.connectionFailed,
+          message: context.l10n.serverUnreachableRetry,
         );
       }
     } finally {
@@ -90,8 +89,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
-      title: 'Nouveau mot de passe',
-      subtitle: 'Choisissez un mot de passe sécurisé pour votre compte.',
+      title: context.l10n.newPasswordTitle,
+      subtitle: context.l10n.newPasswordSubtitle,
       children: [
         Form(
           key: _formKey,
@@ -99,23 +98,23 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AppPasswordField(
-                label: 'Nouveau mot de passe',
+                label: context.l10n.newPasswordTitle,
                 controller: _passwordController,
                 validator: (value) => (value == null || value.isEmpty)
-                    ? 'Champ obligatoire'
+                    ? context.l10n.requiredField
                     : null,
               ),
               const SizedBox(height: 20),
               AppPasswordField(
-                label: 'Confirmer le mot de passe',
+                label: context.l10n.confirmPassword,
                 controller: _confirmController,
                 validator: (value) => value != _passwordController.text
-                    ? 'Les mots de passe ne correspondent pas'
+                    ? context.l10n.passwordsMismatch
                     : null,
               ),
               const SizedBox(height: 28),
               AppButton(
-                label: 'Changer le mot de passe',
+                label: context.l10n.changePassword,
                 loading: _loading,
                 onPressed: _changePassword,
               ),

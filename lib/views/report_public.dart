@@ -6,6 +6,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:jwt_decode/jwt_decode.dart';
+import '../l10n/l10n.dart';
 
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
@@ -22,18 +23,13 @@ enum _LocState { loading, ready, serviceOff, denied, deniedForever, error }
 
 class _ReportType {
   final String value;
-  final String label;
   final String asset;
-  const _ReportType(this.value, this.label, this.asset);
+  const _ReportType(this.value, this.asset);
 }
 
 const _types = <_ReportType>[
-  _ReportType('depots sauvages', 'Dépôt sauvage', 'assets/images/ds.png'),
-  _ReportType(
-    'cannivaux bouches',
-    'Caniveau bouché',
-    'assets/images/cannivaux.png',
-  ),
+  _ReportType('depots sauvages', 'assets/images/ds.png'),
+  _ReportType('cannivaux bouches', 'assets/images/cannivaux.png'),
 ];
 
 class _ReportPublicState extends State<ReportPublic> {
@@ -170,7 +166,7 @@ class _ReportPublicState extends State<ReportPublic> {
     } catch (e) {
       debugPrint('Erreur photo: $e');
       if (mounted) {
-        _showError("Impossible d'accéder à l'appareil photo ou à la galerie.");
+        _showError(context.l10n.photoAccessError);
       }
     }
   }
@@ -184,7 +180,7 @@ class _ReportPublicState extends State<ReportPublic> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Prendre une photo'),
+              title: Text(sheetContext.l10n.takePhoto),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _pickImage(ImageSource.camera);
@@ -192,7 +188,7 @@ class _ReportPublicState extends State<ReportPublic> {
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Choisir dans la galerie'),
+              title: Text(sheetContext.l10n.chooseFromGallery),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _pickImage(ImageSource.gallery);
@@ -204,7 +200,7 @@ class _ReportPublicState extends State<ReportPublic> {
                   Icons.delete_outline,
                   color: Theme.of(context).colorScheme.error,
                 ),
-                title: const Text('Retirer la photo'),
+                title: Text(sheetContext.l10n.removePhoto),
                 onTap: () {
                   Navigator.pop(sheetContext);
                   setState(() => _image = null);
@@ -220,13 +216,13 @@ class _ReportPublicState extends State<ReportPublic> {
 
   void _showSuccess() => showAppDialog(
     context,
-    title: 'Signalement envoyé',
-    message: 'Merci ! Votre signalement a bien été enregistré.',
+    title: context.l10n.reportSentTitle,
+    message: context.l10n.reportSentMessage,
     success: true,
   );
 
   void _showError(String message) =>
-      showAppDialog(context, title: 'Erreur', message: message);
+      showAppDialog(context, title: context.l10n.error, message: message);
 
   void _reset() {
     setState(() {
@@ -254,9 +250,7 @@ class _ReportPublicState extends State<ReportPublic> {
       final position = _position;
       if (position == null || _locState != _LocState.ready) {
         if (mounted) {
-          _showError(
-            'Position GPS indisponible. Activez la localisation, puis réessayez.',
-          );
+          _showError(context.l10n.gpsUnavailable);
         }
         return;
       }
@@ -295,7 +289,7 @@ class _ReportPublicState extends State<ReportPublic> {
     } catch (e) {
       debugPrint('Erreur signalement: $e');
       if (mounted) {
-        _showError("Une erreur est survenue lors de l'envoi du signalement.");
+        _showError(context.l10n.sendError);
       }
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -307,14 +301,14 @@ class _ReportPublicState extends State<ReportPublic> {
     final data = e.response?.data;
 
     if (status == 401) {
-      return 'Votre session a expiré. Reconnectez-vous ou envoyez le signalement en anonyme.';
+      return context.l10n.sessionExpired;
     }
     if (status == 422 && data is Map && data['errors'] is Map) {
       return (data['errors'] as Map).values
           .expand((v) => v is List ? v : [v])
           .join('\n');
     }
-    if (status == 413) return 'La photo est trop lourde.';
+    if (status == 413) return context.l10n.photoTooHeavy;
 
     final network =
         e.type == DioExceptionType.connectionError ||
@@ -322,12 +316,14 @@ class _ReportPublicState extends State<ReportPublic> {
         e.type == DioExceptionType.sendTimeout ||
         e.type == DioExceptionType.receiveTimeout;
     if (network) {
-      return 'Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.';
+      return context.l10n.serverUnreachable;
     }
 
     final detail = data is Map ? (data['message'] ?? '').toString() : '';
-    return "Échec de l'envoi du signalement (${e.type.name}${status != null ? ' $status' : ''}). $detail"
-        .trim();
+    final info = context.l10n.sendFailed(
+      '${e.type.name}${status != null ? ' $status' : ''}',
+    );
+    return '$info $detail'.trim();
   }
 
   // --------------------------------------------------------------------- UI
@@ -351,7 +347,7 @@ class _ReportPublicState extends State<ReportPublic> {
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             children: [
               Text(
-                'Signaler un problème',
+                context.l10n.reportTitle,
                 style: theme.textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.8,
@@ -359,17 +355,17 @@ class _ReportPublicState extends State<ReportPublic> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Aidez-nous à garder la ville propre en 4 étapes.',
+                context.l10n.reportSubtitle,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              _section('Photo', 1, _photoCard(scheme)),
-              _section('Type de problème', 2, _typePicker(scheme)),
-              _section('Localisation', 3, _locationCard(scheme)),
+              _section(context.l10n.stepPhoto, 1, _photoCard(scheme)),
+              _section(context.l10n.stepType, 2, _typePicker(scheme)),
+              _section(context.l10n.stepLocation, 3, _locationCard(scheme)),
               _section(
-                'Description',
+                context.l10n.stepDescription,
                 4,
                 TextFormField(
                   controller: _descriptionController,
@@ -377,20 +373,20 @@ class _ReportPublicState extends State<ReportPublic> {
                   textCapitalization: TextCapitalization.sentences,
                   maxLines: 4,
                   maxLength: 500,
-                  decoration: const InputDecoration(
-                    hintText: 'Taille, type de déchets, accès, repère proche…',
+                  decoration: InputDecoration(
+                    hintText: context.l10n.descriptionHint,
                   ),
                   validator: (value) => (value == null || value.trim().isEmpty)
-                      ? 'Ajoutez une courte description.'
+                      ? context.l10n.descriptionRequired
                       : null,
                 ),
               ),
-              _section('Visibilité', null, _visibilityPicker()),
+              _section(context.l10n.stepVisibility, null, _visibilityPicker()),
               const SizedBox(height: AppSpacing.sm),
               AppButton(
                 label: _submitting
-                    ? 'Envoi en cours…'
-                    : 'Envoyer le signalement',
+                    ? context.l10n.sending
+                    : context.l10n.sendReport,
                 icon: Icons.send_rounded,
                 loading: _submitting,
                 onPressed: _submit,
@@ -481,13 +477,13 @@ class _ReportPublicState extends State<ReportPublic> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      const Text(
-                        'Ajouter une photo',
+                      Text(
+                        context.l10n.addPhoto,
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Appareil photo ou galerie',
+                        context.l10n.cameraOrGallery,
                         style: TextStyle(
                           fontSize: 12,
                           color: scheme.onSurfaceVariant,
@@ -511,18 +507,18 @@ class _ReportPublicState extends State<ReportPublic> {
                             color: Colors.black.withValues(alpha: 0.6),
                             borderRadius: BorderRadius.circular(99),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
+                              const Icon(
                                 Icons.edit_rounded,
                                 size: 14,
                                 color: Colors.white,
                               ),
-                              SizedBox(width: 6),
+                              const SizedBox(width: 6),
                               Text(
-                                'Modifier',
-                                style: TextStyle(
+                                context.l10n.edit,
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
@@ -540,7 +536,7 @@ class _ReportPublicState extends State<ReportPublic> {
           Padding(
             padding: const EdgeInsets.only(top: 6, left: 4),
             child: Text(
-              'Une photo est obligatoire.',
+              context.l10n.photoRequired,
               style: TextStyle(color: scheme.error, fontSize: 12),
             ),
           ),
@@ -582,7 +578,7 @@ class _ReportPublicState extends State<ReportPublic> {
             Image.asset(type.asset, height: 64, fit: BoxFit.contain),
             const SizedBox(height: 10),
             Text(
-              type.label,
+              reportTypeLabel(context, type.value),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -605,53 +601,59 @@ class _ReportPublicState extends State<ReportPublic> {
     switch (_locState) {
       case _LocState.loading:
         icon = Icons.my_location;
-        title = 'Recherche de votre position…';
+        title = context.l10n.locSearching;
       case _LocState.ready:
         icon = Icons.location_on_rounded;
         color = scheme.primary;
-        title = _address.isNotEmpty ? _address : 'Position enregistrée';
+        title = _address.isNotEmpty ? _address : context.l10n.locSaved;
         subtitle =
             '${_position!.latitude.toStringAsFixed(5)}, ${_position!.longitude.toStringAsFixed(5)}'
-            ' • précision ~${_position!.accuracy.round()} m';
+            ' • ${context.l10n.locAccuracy(_position!.accuracy.round())}';
         action = IconButton(
-          tooltip: 'Actualiser la position',
+          tooltip: context.l10n.refreshPosition,
           icon: const Icon(Icons.refresh_rounded),
           onPressed: _locate,
         );
       case _LocState.serviceOff:
         icon = Icons.location_off_rounded;
         color = scheme.error;
-        title = 'La localisation est désactivée';
-        subtitle = 'Activez le GPS du téléphone.';
+        title = context.l10n.locOffTitle;
+        subtitle = context.l10n.locOffText;
         action = TextButton(
           onPressed: () async {
             await Geolocator.openLocationSettings();
           },
-          child: const Text('Réglages'),
+          child: Text(context.l10n.settings),
         );
       case _LocState.denied:
         icon = Icons.location_disabled_rounded;
         color = scheme.error;
-        title = 'Autorisation de localisation refusée';
-        subtitle = 'Elle est nécessaire pour situer le problème.';
-        action = TextButton(onPressed: _locate, child: const Text('Autoriser'));
+        title = context.l10n.locDeniedTitle;
+        subtitle = context.l10n.locDeniedText;
+        action = TextButton(
+          onPressed: _locate,
+          child: Text(context.l10n.allow),
+        );
       case _LocState.deniedForever:
         icon = Icons.location_disabled_rounded;
         color = scheme.error;
-        title = 'Autorisation de localisation bloquée';
-        subtitle = "Activez-la dans les réglages de l'application.";
+        title = context.l10n.locBlockedTitle;
+        subtitle = context.l10n.locBlockedText;
         action = TextButton(
           onPressed: () async {
             await Geolocator.openAppSettings();
           },
-          child: const Text('Réglages'),
+          child: Text(context.l10n.settings),
         );
       case _LocState.error:
         icon = Icons.wifi_tethering_error_rounded;
         color = scheme.error;
-        title = 'Position introuvable';
-        subtitle = 'Placez-vous en extérieur puis réessayez.';
-        action = TextButton(onPressed: _locate, child: const Text('Réessayer'));
+        title = context.l10n.locNotFoundTitle;
+        subtitle = context.l10n.locNotFoundText;
+        action = TextButton(
+          onPressed: _locate,
+          child: Text(context.l10n.retry),
+        );
     }
 
     return Container(
@@ -726,16 +728,16 @@ class _ReportPublicState extends State<ReportPublic> {
               ),
             ),
             segments: [
-              const ButtonSegment(
+              ButtonSegment(
                 value: true,
-                icon: Icon(Icons.visibility_off_outlined),
-                label: Text('Anonyme'),
+                icon: const Icon(Icons.visibility_off_outlined),
+                label: Text(context.l10n.anonymous),
               ),
               ButtonSegment(
                 value: false,
                 enabled: _loggedIn,
                 icon: const Icon(Icons.person_outline_rounded),
-                label: const Text('Mon compte'),
+                label: Text(context.l10n.myAccount),
               ),
             ],
             selected: {_anonymous},
@@ -746,10 +748,10 @@ class _ReportPublicState extends State<ReportPublic> {
           padding: const EdgeInsets.only(top: 8, left: 4),
           child: Text(
             !_loggedIn
-                ? 'Connectez-vous pour associer le signalement à votre compte.'
+                ? context.l10n.visNeedLogin
                 : _anonymous
-                ? "Votre identité n'est pas liée au signalement."
-                : 'Le signalement apparaîtra dans « mes signalements ».',
+                ? context.l10n.visAnonymous
+                : context.l10n.visAccount,
             style: TextStyle(
               fontSize: 12,
               color: Theme.of(context).colorScheme.onSurfaceVariant,

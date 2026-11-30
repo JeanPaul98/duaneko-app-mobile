@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../l10n/l10n.dart';
 
 import '../../services/api_client.dart';
 import '../../theme/app_theme.dart';
@@ -57,7 +58,7 @@ class _StatistiquesScreenState extends State<StatistiquesScreen> {
     final scheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Statistiques')),
+      appBar: AppBar(title: Text(context.l10n.statistics)),
       body: RefreshIndicator(
         onRefresh: getStats,
         child: ListView(
@@ -83,20 +84,20 @@ class _StatistiquesScreenState extends State<StatistiquesScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Impossible de charger les statistiques. Tirez pour réessayer.',
+                        context.l10n.statsLoadFailed,
                         style: TextStyle(color: scheme.error),
                       ),
                     ),
                   ],
                 ),
               ),
-            _sectionTitle(context, 'Mes signalements'),
+            _sectionTitle(context, context.l10n.statsMine),
             Row(
               children: [
                 Expanded(
                   child: _StatCard(
                     icon: Icons.flag_rounded,
-                    label: 'Envoyés',
+                    label: context.l10n.statsSent,
                     value: mineCount,
                     loading: loading,
                   ),
@@ -105,7 +106,7 @@ class _StatistiquesScreenState extends State<StatistiquesScreen> {
                 Expanded(
                   child: _StatCard(
                     icon: Icons.check_circle_rounded,
-                    label: 'Ramassés',
+                    label: context.l10n.statsDone,
                     value: mineDoneCount,
                     loading: loading,
                   ),
@@ -113,13 +114,13 @@ class _StatistiquesScreenState extends State<StatistiquesScreen> {
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
-            _sectionTitle(context, 'Communauté'),
+            _sectionTitle(context, context.l10n.statsCommunity),
             Row(
               children: [
                 Expanded(
                   child: _StatCard(
                     icon: Icons.public_rounded,
-                    label: 'Signalements',
+                    label: context.l10n.statsReports,
                     value: totalCount,
                     loading: loading,
                   ),
@@ -128,7 +129,7 @@ class _StatistiquesScreenState extends State<StatistiquesScreen> {
                 Expanded(
                   child: _StatCard(
                     icon: Icons.recycling_rounded,
-                    label: 'Ramassés',
+                    label: context.l10n.statsDone,
                     value: doneCount,
                     loading: loading,
                   ),

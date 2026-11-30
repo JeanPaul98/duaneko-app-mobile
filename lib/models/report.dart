@@ -50,6 +50,13 @@ class Report extends Equatable {
   }
 
   @override
-  List<Object?> get props =>
-      [image, type, latitude, longitude, description, status, user_id];
+  List<Object?> get props => [
+    image,
+    type,
+    latitude,
+    longitude,
+    description,
+    status,
+    user_id,
+  ];
 }

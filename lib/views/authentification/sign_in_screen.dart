@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../l10n/l10n.dart';
 
 import '../../constants/endpoints.dart';
 import '../../services/api_client.dart';
@@ -66,20 +67,20 @@ class _SignInScreenState extends State<SignInScreen> {
 
       showAppDialog(
         context,
-        title: 'Erreur',
-        message: 'Téléphone ou mot de passe incorrect',
+        title: context.l10n.error,
+        message: context.l10n.wrongCredentials,
       );
     } on DioException catch (e) {
       if (!mounted) return;
       debugPrint('Erreur connexion: $e');
       showAppDialog(
         context,
-        title: 'Erreur',
+        title: context.l10n.error,
         message:
             e.type == DioExceptionType.connectionError ||
                 e.type == DioExceptionType.connectionTimeout
-            ? 'Impossible de joindre le serveur. Vérifiez votre connexion.'
-            : 'Une erreur est survenue, veuillez réessayer.',
+            ? context.l10n.serverUnreachable
+            : context.l10n.genericError,
       );
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -91,8 +92,8 @@ class _SignInScreenState extends State<SignInScreen> {
     final theme = Theme.of(context);
 
     return AuthScaffold(
-      title: 'Bon retour !',
-      subtitle: 'Connectez-vous pour suivre vos signalements.',
+      title: context.l10n.signInTitle,
+      subtitle: context.l10n.signInSubtitle,
       children: [
         Form(
           key: _formKey,
@@ -102,10 +103,10 @@ class _SignInScreenState extends State<SignInScreen> {
               PhoneNumberField(controller: _phoneController),
               const SizedBox(height: 20),
               AppPasswordField(
-                label: 'Mot de passe',
+                label: context.l10n.password,
                 controller: _passwordController,
                 validator: (value) => (value == null || value.isEmpty)
-                    ? 'Champ obligatoire'
+                    ? context.l10n.requiredField
                     : null,
               ),
               Align(
@@ -115,12 +116,12 @@ class _SignInScreenState extends State<SignInScreen> {
                     context,
                     MaterialPageRoute(builder: (context) => const SendMail()),
                   ),
-                  child: const Text('Mot de passe oublié ?'),
+                  child: Text(context.l10n.forgotPassword),
                 ),
               ),
               const SizedBox(height: 8),
               AppButton(
-                label: 'Se connecter',
+                label: context.l10n.signInButton,
                 loading: _loading,
                 onPressed: _signIn,
               ),
@@ -129,7 +130,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    "Pas encore de compte ?",
+                    context.l10n.noAccountYet,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -141,7 +142,7 @@ class _SignInScreenState extends State<SignInScreen> {
                         builder: (context) => const SignUpScreen(),
                       ),
                     ),
-                    child: const Text("S'inscrire"),
+                    child: Text(context.l10n.signUpLink),
                   ),
                 ],
               ),

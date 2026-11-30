@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import '../../l10n/l10n.dart';
 
 import '../../theme/app_theme.dart';
 import '../../widgets/app_widgets.dart';
@@ -57,7 +58,7 @@ class SignInOrUp extends StatelessWidget {
                     const Center(child: AppLogo(size: 88)),
                     const Spacer(),
                     Text(
-                      'Bienvenue',
+                      context.l10n.welcomeTitle,
                       style: theme.textTheme.displaySmall?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w800,
@@ -66,7 +67,7 @@ class SignInOrUp extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Ensemble, gardons notre ville propre. Connectez-vous ou créez un compte pour commencer.',
+                      context.l10n.welcomeSubtitle,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: Colors.white.withValues(alpha: 0.8),
                         height: 1.5,
@@ -74,7 +75,7 @@ class SignInOrUp extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.xl),
                     AppButton(
-                      label: 'Connexion',
+                      label: context.l10n.login,
                       onPressed: () => Get.to(() => const SignInScreen()),
                     ),
                     const SizedBox(height: 12),
@@ -86,7 +87,7 @@ class SignInOrUp extends StatelessWidget {
                           color: Colors.white.withValues(alpha: 0.5),
                         ),
                       ),
-                      child: const Text('Créer un compte'),
+                      child: Text(context.l10n.createAccount),
                     ),
                   ],
                 ),

@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../l10n/l10n.dart';
 
 import '../../constants/endpoints.dart';
 import '../../services/api_client.dart';
@@ -103,7 +104,7 @@ class _ActuScreenState extends State<ActuScreen> {
                 4,
               ),
               child: Text(
-                'Actualités',
+                context.l10n.newsTitle,
                 style: theme.textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.8,
@@ -118,7 +119,7 @@ class _ActuScreenState extends State<ActuScreen> {
                 AppSpacing.md,
               ),
               child: Text(
-                'Les derniers signalements de la communauté.',
+                context.l10n.newsSubtitle,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -176,7 +177,7 @@ class _ActuScreenState extends State<ActuScreen> {
         child: TextButton.icon(
           onPressed: loadNextPage,
           icon: const Icon(Icons.refresh_rounded),
-          label: const Text('Erreur de chargement. Réessayer'),
+          label: Text(context.l10n.loadError),
         ),
       );
     }
@@ -189,7 +190,7 @@ class _ActuScreenState extends State<ActuScreen> {
             Icon(Icons.inbox_outlined, size: 48, color: scheme.outline),
             const SizedBox(height: 12),
             Text(
-              'Aucun signalement pour le moment.',
+              context.l10n.noReports,
               style: TextStyle(color: scheme.onSurfaceVariant),
             ),
           ],
@@ -245,7 +246,7 @@ class _ReportTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      reportTypeLabel(report['type']?.toString()),
+                      reportTypeLabel(context, report['type']?.toString()),
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,

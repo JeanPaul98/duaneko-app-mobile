@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../l10n/l10n.dart';
 
 import '../../../constants/endpoints.dart';
 import '../../../widgets/app_widgets.dart';
@@ -55,8 +56,8 @@ class _CodeVerificationState extends State<CodeVerification> {
       } else {
         showAppDialog(
           context,
-          title: 'Code invalide',
-          message: "Veuillez vérifier l'écriture de votre code.",
+          title: context.l10n.invalidCodeTitle,
+          message: context.l10n.invalidCodeMessage,
         );
       }
     } on DioException catch (e) {
@@ -64,8 +65,8 @@ class _CodeVerificationState extends State<CodeVerification> {
       if (mounted) {
         showAppDialog(
           context,
-          title: 'Erreur',
-          message: 'Impossible de joindre le serveur. Réessayez plus tard.',
+          title: context.l10n.error,
+          message: context.l10n.serverUnreachableRetry,
         );
       }
     } finally {
@@ -76,8 +77,8 @@ class _CodeVerificationState extends State<CodeVerification> {
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
-      title: 'Code de validation',
-      subtitle: "Entrez le code reçu par e-mail pour continuer.",
+      title: context.l10n.codeTitle,
+      subtitle: context.l10n.codeSubtitle,
       children: [
         Form(
           key: _formKey,
@@ -85,7 +86,7 @@ class _CodeVerificationState extends State<CodeVerification> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AppTextField(
-                label: 'Code',
+                label: context.l10n.codeLabel,
                 hint: '44673',
                 controller: _codeController,
                 keyboardType: TextInputType.number,
@@ -97,12 +98,12 @@ class _CodeVerificationState extends State<CodeVerification> {
                   letterSpacing: 8,
                 ),
                 validator: (value) => (value == null || value.trim().isEmpty)
-                    ? 'Champ obligatoire'
+                    ? context.l10n.requiredField
                     : null,
               ),
               const SizedBox(height: 28),
               AppButton(
-                label: 'Valider',
+                label: context.l10n.validate,
                 loading: _loading,
                 onPressed: _sendCode,
               ),

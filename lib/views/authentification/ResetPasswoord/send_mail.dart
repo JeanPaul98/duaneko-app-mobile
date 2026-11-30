@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../../l10n/l10n.dart';
 
 import '../../../constants/endpoints.dart';
 import '../../../widgets/app_widgets.dart';
@@ -46,8 +47,8 @@ class _SendMailState extends State<SendMail> {
       if (response.statusCode == 200) {
         await showAppDialog(
           context,
-          title: 'Code envoyé',
-          message: "Un code d'activation vient de vous être envoyé par e-mail.",
+          title: context.l10n.codeSentTitle,
+          message: context.l10n.codeSentMessage,
           success: true,
         );
         if (!mounted) return;
@@ -58,8 +59,8 @@ class _SendMailState extends State<SendMail> {
       } else {
         showAppDialog(
           context,
-          title: 'E-mail introuvable',
-          message: "Veuillez vérifier l'écriture de votre e-mail.",
+          title: context.l10n.emailNotFoundTitle,
+          message: context.l10n.emailNotFoundMessage,
         );
       }
     } on DioException catch (e) {
@@ -67,8 +68,8 @@ class _SendMailState extends State<SendMail> {
       if (mounted) {
         showAppDialog(
           context,
-          title: 'Connexion impossible',
-          message: 'Impossible de joindre le serveur. Réessayez plus tard.',
+          title: context.l10n.connectionFailed,
+          message: context.l10n.serverUnreachableRetry,
         );
       }
     } finally {
@@ -79,9 +80,8 @@ class _SendMailState extends State<SendMail> {
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
-      title: 'Mot de passe oublié',
-      subtitle:
-          'Saisissez votre adresse e-mail, nous vous enverrons un code pour réinitialiser votre mot de passe.',
+      title: context.l10n.forgotTitle,
+      subtitle: context.l10n.forgotSubtitle,
       children: [
         Form(
           key: _formKey,
@@ -89,18 +89,18 @@ class _SendMailState extends State<SendMail> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AppTextField(
-                label: 'E-mail',
-                hint: 'nom@exemple.com',
+                label: context.l10n.email,
+                hint: context.l10n.emailHint,
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
                 prefixIcon: Icons.mail_outline_rounded,
                 validator: (value) => (value == null || value.trim().isEmpty)
-                    ? 'Champ obligatoire'
+                    ? context.l10n.requiredField
                     : null,
               ),
               const SizedBox(height: 28),
               AppButton(
-                label: 'Envoyer le code',
+                label: context.l10n.sendCode,
                 loading: _loading,
                 onPressed: _sendMail,
               ),

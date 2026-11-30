@@ -20,54 +20,59 @@ class ApiClient {
   static Future<String?>? _refreshing;
 
   static Dio _build() {
-    final dio = Dio(BaseOptions(
-      baseUrl: Endpoints.baseUrl,
-      connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(seconds: 15),
-      sendTimeout: const Duration(seconds: 30),
-      // Sans cet en-tête, Laravel redirige (302) au lieu de renvoyer du JSON.
-      headers: {'Accept': 'application/json'},
-    ));
+    final dio = Dio(
+      BaseOptions(
+        baseUrl: Endpoints.baseUrl,
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 15),
+        sendTimeout: const Duration(seconds: 30),
+        // Sans cet en-tête, Laravel redirige (302) au lieu de renvoyer du JSON.
+        headers: {'Accept': 'application/json'},
+      ),
+    );
 
     // InterceptorsWrapper (et non Queued) : la requête rejouée repasse par
     // onError, ce qui bloquerait une file d'attente. Les refresh concurrents
     // sont mutualisés par _refreshToken().
-    dio.interceptors.add(InterceptorsWrapper(
-      onRequest: (options, handler) async {
-        if (options.extra['auth'] != false &&
-            !options.headers.containsKey('Authorization')) {
-          final token = await getToken();
-          if (token != null && token.isNotEmpty) {
-            options.headers['Authorization'] = 'Bearer $token';
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          if (options.extra['auth'] != false &&
+              !options.headers.containsKey('Authorization')) {
+            final token = await getToken();
+            if (token != null && token.isNotEmpty) {
+              options.headers['Authorization'] = 'Bearer $token';
+            }
           }
-        }
-        handler.next(options);
-      },
-      onError: (error, handler) async {
-        final request = error.requestOptions;
-        final canRetry = error.response?.statusCode == 401 &&
-            request.extra['auth'] != false &&
-            request.extra['retried'] != true &&
-            request.path != '/auth/refresh';
+          handler.next(options);
+        },
+        onError: (error, handler) async {
+          final request = error.requestOptions;
+          final canRetry =
+              error.response?.statusCode == 401 &&
+              request.extra['auth'] != false &&
+              request.extra['retried'] != true &&
+              request.path != '/auth/refresh';
 
-        if (!canRetry) {
-          return handler.next(error);
-        }
+          if (!canRetry) {
+            return handler.next(error);
+          }
 
-        final newToken = await _refreshToken();
-        if (newToken == null) {
-          return handler.next(error);
-        }
+          final newToken = await _refreshToken();
+          if (newToken == null) {
+            return handler.next(error);
+          }
 
-        request.headers['Authorization'] = 'Bearer $newToken';
-        request.extra['retried'] = true;
-        try {
-          handler.resolve(await dio.fetch(request));
-        } on DioException catch (e) {
-          handler.next(e);
-        }
-      },
-    ));
+          request.headers['Authorization'] = 'Bearer $newToken';
+          request.extra['retried'] = true;
+          try {
+            handler.resolve(await dio.fetch(request));
+          } on DioException catch (e) {
+            handler.next(e);
+          }
+        },
+      ),
+    );
 
     return dio;
   }
@@ -98,13 +103,15 @@ class ApiClient {
     if (oldToken == null || oldToken.isEmpty) return null;
 
     try {
-      final response = await Dio(BaseOptions(
-        baseUrl: Endpoints.baseUrl,
-        headers: {
-          'Accept': 'application/json',
-          'Authorization': 'Bearer $oldToken',
-        },
-      )).post('/auth/refresh');
+      final response = await Dio(
+        BaseOptions(
+          baseUrl: Endpoints.baseUrl,
+          headers: {
+            'Accept': 'application/json',
+            'Authorization': 'Bearer $oldToken',
+          },
+        ),
+      ).post('/auth/refresh');
 
       final newToken = response.data['access_token'] as String?;
       if (newToken == null) {

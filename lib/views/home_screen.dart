@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 
 import 'actu/actu_screen.dart';
 import 'report_public.dart';
@@ -36,21 +37,21 @@ class _HomeScreenState extends State<HomeScreen> {
           selectedIndex: selectedView,
           onDestinationSelected: (index) =>
               setState(() => selectedView = index),
-          destinations: const [
+          destinations: [
             NavigationDestination(
-              icon: Icon(Icons.add_a_photo_outlined),
-              selectedIcon: Icon(Icons.add_a_photo_rounded),
-              label: 'Signaler',
+              icon: const Icon(Icons.add_a_photo_outlined),
+              selectedIcon: const Icon(Icons.add_a_photo_rounded),
+              label: context.l10n.navReport,
             ),
             NavigationDestination(
-              icon: Icon(Icons.dynamic_feed_outlined),
-              selectedIcon: Icon(Icons.dynamic_feed_rounded),
-              label: 'Actualités',
+              icon: const Icon(Icons.dynamic_feed_outlined),
+              selectedIcon: const Icon(Icons.dynamic_feed_rounded),
+              label: context.l10n.navNews,
             ),
             NavigationDestination(
-              icon: Icon(Icons.person_outline_rounded),
-              selectedIcon: Icon(Icons.person_rounded),
-              label: 'Profil',
+              icon: const Icon(Icons.person_outline_rounded),
+              selectedIcon: const Icon(Icons.person_rounded),
+              label: context.l10n.navProfile,
             ),
           ],
         ),

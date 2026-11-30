@@ -1,0 +1,1118 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_fr.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('fr'),
+    Locale('en'),
+  ];
+
+  /// No description provided for @ok.
+  ///
+  /// In fr, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @error.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur'**
+  String get error;
+
+  /// No description provided for @requiredField.
+  ///
+  /// In fr, this message translates to:
+  /// **'Champ obligatoire'**
+  String get requiredField;
+
+  /// No description provided for @invalidPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro invalide'**
+  String get invalidPhone;
+
+  /// No description provided for @serverUnreachable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de joindre le serveur. Vérifiez votre connexion.'**
+  String get serverUnreachable;
+
+  /// No description provided for @serverUnreachableRetry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de joindre le serveur. Réessayez plus tard.'**
+  String get serverUnreachableRetry;
+
+  /// No description provided for @connectionFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion impossible'**
+  String get connectionFailed;
+
+  /// No description provided for @phone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone'**
+  String get phone;
+
+  /// No description provided for @language.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue'**
+  String get language;
+
+  /// No description provided for @chooseLanguage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir la langue'**
+  String get chooseLanguage;
+
+  /// No description provided for @retry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get retry;
+
+  /// No description provided for @settings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages'**
+  String get settings;
+
+  /// No description provided for @edit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get edit;
+
+  /// No description provided for @password.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe'**
+  String get password;
+
+  /// No description provided for @email.
+  ///
+  /// In fr, this message translates to:
+  /// **'E-mail'**
+  String get email;
+
+  /// No description provided for @emailHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'nom@exemple.com'**
+  String get emailHint;
+
+  /// No description provided for @validate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get validate;
+
+  /// No description provided for @navReport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler'**
+  String get navReport;
+
+  /// No description provided for @navNews.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualités'**
+  String get navNews;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil'**
+  String get navProfile;
+
+  /// No description provided for @searchCountry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un pays ou un indicatif'**
+  String get searchCountry;
+
+  /// No description provided for @suggestions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suggestions'**
+  String get suggestions;
+
+  /// No description provided for @allCountries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les pays'**
+  String get allCountries;
+
+  /// No description provided for @noCountryFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun pays trouvé'**
+  String get noCountryFound;
+
+  /// No description provided for @slide1Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalez les zones polluées de votre ville'**
+  String get slide1Title;
+
+  /// No description provided for @slide1Text.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partagez en quelques secondes la photo d\'un dépôt sauvage ou d\'un caniveau bouché, avec sa position.'**
+  String get slide1Text;
+
+  /// No description provided for @slide2Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Participez aux actions de nettoyage'**
+  String get slide2Title;
+
+  /// No description provided for @slide2Text.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevez des notifications pour rejoindre les opérations de nettoyage près de chez vous.'**
+  String get slide2Text;
+
+  /// No description provided for @slide3Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gagnez des récompenses'**
+  String get slide3Title;
+
+  /// No description provided for @slide3Text.
+  ///
+  /// In fr, this message translates to:
+  /// **'Respectez les consignes de tri et soyez récompensé pour votre engagement citoyen.'**
+  String get slide3Text;
+
+  /// No description provided for @skip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer'**
+  String get skip;
+
+  /// No description provided for @next.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivant'**
+  String get next;
+
+  /// No description provided for @getStarted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencer'**
+  String get getStarted;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bienvenue'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ensemble, gardons notre ville propre. Connectez-vous ou créez un compte pour commencer.'**
+  String get welcomeSubtitle;
+
+  /// No description provided for @login.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion'**
+  String get login;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un compte'**
+  String get createAccount;
+
+  /// No description provided for @signInTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon retour !'**
+  String get signInTitle;
+
+  /// No description provided for @signInSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour suivre vos signalements.'**
+  String get signInSubtitle;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe oublié ?'**
+  String get forgotPassword;
+
+  /// No description provided for @signInButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se connecter'**
+  String get signInButton;
+
+  /// No description provided for @noAccountYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de compte ?'**
+  String get noAccountYet;
+
+  /// No description provided for @signUpLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'S\'inscrire'**
+  String get signUpLink;
+
+  /// No description provided for @wrongCredentials.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone ou mot de passe incorrect'**
+  String get wrongCredentials;
+
+  /// No description provided for @genericError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur est survenue, veuillez réessayer.'**
+  String get genericError;
+
+  /// No description provided for @signUpSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoignez la communauté et agissez pour votre ville.'**
+  String get signUpSubtitle;
+
+  /// No description provided for @firstName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prénom'**
+  String get firstName;
+
+  /// No description provided for @lastName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get lastName;
+
+  /// No description provided for @range2to30.
+  ///
+  /// In fr, this message translates to:
+  /// **'2 à 30 caractères'**
+  String get range2to30;
+
+  /// No description provided for @invalidEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse e-mail invalide'**
+  String get invalidEmail;
+
+  /// No description provided for @min6.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au moins 6 caractères'**
+  String get min6;
+
+  /// No description provided for @max20.
+  ///
+  /// In fr, this message translates to:
+  /// **'20 caractères maximum'**
+  String get max20;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer le mot de passe'**
+  String get confirmPassword;
+
+  /// No description provided for @passwordsMismatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les mots de passe ne correspondent pas'**
+  String get passwordsMismatch;
+
+  /// No description provided for @createMyAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer mon compte'**
+  String get createMyAccount;
+
+  /// No description provided for @alreadyRegistered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà inscrit ?'**
+  String get alreadyRegistered;
+
+  /// No description provided for @signUpFailedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inscription impossible'**
+  String get signUpFailedTitle;
+
+  /// No description provided for @signUpSuccessTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inscription réussie'**
+  String get signUpSuccessTitle;
+
+  /// No description provided for @signUpSuccessMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte a bien été créé. Connectez-vous pour continuer.'**
+  String get signUpSuccessMessage;
+
+  /// No description provided for @signUpFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'inscription a échoué. Veuillez réessayer.'**
+  String get signUpFailed;
+
+  /// No description provided for @errorWithDetails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur est survenue ({details}).'**
+  String errorWithDetails(String details);
+
+  /// No description provided for @errPhoneTaken.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce numéro de téléphone est déjà utilisé.'**
+  String get errPhoneTaken;
+
+  /// No description provided for @errEmailInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'adresse e-mail n\'est pas valide.'**
+  String get errEmailInvalid;
+
+  /// No description provided for @errPasswordRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le mot de passe doit contenir entre 6 et 20 caractères.'**
+  String get errPasswordRange;
+
+  /// No description provided for @errFirstNameRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le prénom doit contenir entre 2 et 30 caractères.'**
+  String get errFirstNameRange;
+
+  /// No description provided for @errLastNameRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nom est obligatoire.'**
+  String get errLastNameRequired;
+
+  /// No description provided for @forgotTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe oublié'**
+  String get forgotTitle;
+
+  /// No description provided for @forgotSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez votre adresse e-mail, nous vous enverrons un code pour réinitialiser votre mot de passe.'**
+  String get forgotSubtitle;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer le code'**
+  String get sendCode;
+
+  /// No description provided for @emailNotFoundTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'E-mail introuvable'**
+  String get emailNotFoundTitle;
+
+  /// No description provided for @emailNotFoundMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez vérifier l\'écriture de votre e-mail.'**
+  String get emailNotFoundMessage;
+
+  /// No description provided for @codeSentTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code envoyé'**
+  String get codeSentTitle;
+
+  /// No description provided for @codeSentMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un code d\'activation vient de vous être envoyé par e-mail.'**
+  String get codeSentMessage;
+
+  /// No description provided for @codeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de validation'**
+  String get codeTitle;
+
+  /// No description provided for @codeSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez le code reçu par e-mail pour continuer.'**
+  String get codeSubtitle;
+
+  /// No description provided for @codeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code'**
+  String get codeLabel;
+
+  /// No description provided for @invalidCodeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code invalide'**
+  String get invalidCodeTitle;
+
+  /// No description provided for @invalidCodeMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez vérifier l\'écriture de votre code.'**
+  String get invalidCodeMessage;
+
+  /// No description provided for @newPasswordTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau mot de passe'**
+  String get newPasswordTitle;
+
+  /// No description provided for @newPasswordSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un mot de passe sécurisé pour votre compte.'**
+  String get newPasswordSubtitle;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer le mot de passe'**
+  String get changePassword;
+
+  /// No description provided for @resetFailedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échec'**
+  String get resetFailedTitle;
+
+  /// No description provided for @resetFailedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le mot de passe n\'a pas pu être changé. Le code a peut-être expiré.'**
+  String get resetFailedMessage;
+
+  /// No description provided for @resetSuccessTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe modifié'**
+  String get resetSuccessTitle;
+
+  /// No description provided for @resetSuccessMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre mot de passe a été changé. Vous pouvez vous connecter.'**
+  String get resetSuccessMessage;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler un problème'**
+  String get reportTitle;
+
+  /// No description provided for @reportSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aidez-nous à garder la ville propre en 4 étapes.'**
+  String get reportSubtitle;
+
+  /// No description provided for @stepPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo'**
+  String get stepPhoto;
+
+  /// No description provided for @stepType.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type de problème'**
+  String get stepType;
+
+  /// No description provided for @stepLocation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Localisation'**
+  String get stepLocation;
+
+  /// No description provided for @stepDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description'**
+  String get stepDescription;
+
+  /// No description provided for @stepVisibility.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visibilité'**
+  String get stepVisibility;
+
+  /// No description provided for @descriptionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille, type de déchets, accès, repère proche…'**
+  String get descriptionHint;
+
+  /// No description provided for @descriptionRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez une courte description.'**
+  String get descriptionRequired;
+
+  /// No description provided for @sendReport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer le signalement'**
+  String get sendReport;
+
+  /// No description provided for @sending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi en cours…'**
+  String get sending;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une photo'**
+  String get addPhoto;
+
+  /// No description provided for @cameraOrGallery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appareil photo ou galerie'**
+  String get cameraOrGallery;
+
+  /// No description provided for @photoRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une photo est obligatoire.'**
+  String get photoRequired;
+
+  /// No description provided for @typeDumping.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépôt sauvage'**
+  String get typeDumping;
+
+  /// No description provided for @typeGutter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Caniveau bouché'**
+  String get typeGutter;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get takePhoto;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir dans la galerie'**
+  String get chooseFromGallery;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la photo'**
+  String get removePhoto;
+
+  /// No description provided for @locSearching.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche de votre position…'**
+  String get locSearching;
+
+  /// No description provided for @locSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position enregistrée'**
+  String get locSaved;
+
+  /// No description provided for @locAccuracy.
+  ///
+  /// In fr, this message translates to:
+  /// **'précision ~{meters} m'**
+  String locAccuracy(int meters);
+
+  /// No description provided for @refreshPosition.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualiser la position'**
+  String get refreshPosition;
+
+  /// No description provided for @locOffTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'La localisation est désactivée'**
+  String get locOffTitle;
+
+  /// No description provided for @locOffText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activez le GPS du téléphone.'**
+  String get locOffText;
+
+  /// No description provided for @locDeniedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisation de localisation refusée'**
+  String get locDeniedTitle;
+
+  /// No description provided for @locDeniedText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle est nécessaire pour situer le problème.'**
+  String get locDeniedText;
+
+  /// No description provided for @allow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autoriser'**
+  String get allow;
+
+  /// No description provided for @locBlockedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisation de localisation bloquée'**
+  String get locBlockedTitle;
+
+  /// No description provided for @locBlockedText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activez-la dans les réglages de l\'application.'**
+  String get locBlockedText;
+
+  /// No description provided for @locNotFoundTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position introuvable'**
+  String get locNotFoundTitle;
+
+  /// No description provided for @locNotFoundText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Placez-vous en extérieur puis réessayez.'**
+  String get locNotFoundText;
+
+  /// No description provided for @anonymous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Anonyme'**
+  String get anonymous;
+
+  /// No description provided for @myAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon compte'**
+  String get myAccount;
+
+  /// No description provided for @visNeedLogin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour associer le signalement à votre compte.'**
+  String get visNeedLogin;
+
+  /// No description provided for @visAnonymous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre identité n\'est pas liée au signalement.'**
+  String get visAnonymous;
+
+  /// No description provided for @visAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le signalement apparaîtra dans « mes signalements ».'**
+  String get visAccount;
+
+  /// No description provided for @reportSentTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalement envoyé'**
+  String get reportSentTitle;
+
+  /// No description provided for @reportSentMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci ! Votre signalement a bien été enregistré.'**
+  String get reportSentMessage;
+
+  /// No description provided for @photoAccessError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'accéder à l\'appareil photo ou à la galerie.'**
+  String get photoAccessError;
+
+  /// No description provided for @gpsUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position GPS indisponible. Activez la localisation, puis réessayez.'**
+  String get gpsUnavailable;
+
+  /// No description provided for @sessionExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre session a expiré. Reconnectez-vous ou envoyez le signalement en anonyme.'**
+  String get sessionExpired;
+
+  /// No description provided for @photoTooHeavy.
+  ///
+  /// In fr, this message translates to:
+  /// **'La photo est trop lourde.'**
+  String get photoTooHeavy;
+
+  /// No description provided for @sendFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échec de l\'envoi du signalement ({details}).'**
+  String sendFailed(String details);
+
+  /// No description provided for @sendError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur est survenue lors de l\'envoi du signalement.'**
+  String get sendError;
+
+  /// No description provided for @newsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualités'**
+  String get newsTitle;
+
+  /// No description provided for @newsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les derniers signalements de la communauté.'**
+  String get newsSubtitle;
+
+  /// No description provided for @loadError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur de chargement. Réessayer'**
+  String get loadError;
+
+  /// No description provided for @noReports.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun signalement pour le moment.'**
+  String get noReports;
+
+  /// No description provided for @reportGeneric.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalement'**
+  String get reportGeneric;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get statusPending;
+
+  /// No description provided for @statusInProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get statusInProgress;
+
+  /// No description provided for @statusDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ramassé'**
+  String get statusDone;
+
+  /// No description provided for @statusRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejeté'**
+  String get statusRejected;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulé'**
+  String get statusCancelled;
+
+  /// No description provided for @seeOnMap.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir sur la carte'**
+  String get seeOnMap;
+
+  /// No description provided for @noDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune description'**
+  String get noDescription;
+
+  /// No description provided for @mapTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte'**
+  String get mapTitle;
+
+  /// No description provided for @positionUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position non disponible pour ce signalement.'**
+  String get positionUnavailable;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil'**
+  String get profileTitle;
+
+  /// No description provided for @guest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invité'**
+  String get guest;
+
+  /// No description provided for @statistics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statistiques'**
+  String get statistics;
+
+  /// No description provided for @switchAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer de compte'**
+  String get switchAccount;
+
+  /// No description provided for @logout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déconnexion'**
+  String get logout;
+
+  /// No description provided for @statsMine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes signalements'**
+  String get statsMine;
+
+  /// No description provided for @statsSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyés'**
+  String get statsSent;
+
+  /// No description provided for @statsDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ramassés'**
+  String get statsDone;
+
+  /// No description provided for @statsCommunity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Communauté'**
+  String get statsCommunity;
+
+  /// No description provided for @statsReports.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalements'**
+  String get statsReports;
+
+  /// No description provided for @statsLoadFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger les statistiques. Tirez pour réessayer.'**
+  String get statsLoadFailed;
+
+  /// No description provided for @fullName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom complet'**
+  String get fullName;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @noNotifications.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune notification'**
+  String get noNotifications;
+
+  /// No description provided for @notificationsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous serez prévenu ici des actions de nettoyage près de chez vous.'**
+  String get notificationsHint;
+
+  /// No description provided for @theme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Thème'**
+  String get theme;
+
+  /// No description provided for @chooseTheme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir le thème'**
+  String get chooseTheme;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In fr, this message translates to:
+  /// **'Automatique (système)'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clair'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sombre'**
+  String get themeDark;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'fr'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'fr':
+      return AppLocalizationsFr();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

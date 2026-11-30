@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../l10n/l10n.dart';
 
 import '../../constants/endpoints.dart';
 import '../../widgets/app_widgets.dart';
@@ -37,20 +38,23 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   // Traduit les erreurs de validation Laravel (422) en messages lisibles.
   String _validationMessage(Map errors) {
-    const messages = {
-      'phone_number': 'Ce numéro de téléphone est déjà utilisé.',
-      'email': "L'adresse e-mail n'est pas valide.",
-      'password': 'Le mot de passe doit contenir entre 6 et 20 caractères.',
-      'first_name': 'Le prénom doit contenir entre 2 et 30 caractères.',
-      'last_name': 'Le nom est obligatoire.',
+    final messages = {
+      'phone_number': context.l10n.errPhoneTaken,
+      'email': context.l10n.errEmailInvalid,
+      'password': context.l10n.errPasswordRange,
+      'first_name': context.l10n.errFirstNameRange,
+      'last_name': context.l10n.errLastNameRequired,
     };
     return errors.keys
         .map((field) => messages[field] ?? (errors[field] as List).first)
         .join('\n');
   }
 
-  void _showError(String message) =>
-      showAppDialog(context, title: 'Inscription impossible', message: message);
+  void _showError(String message) => showAppDialog(
+    context,
+    title: context.l10n.signUpFailedTitle,
+    message: message,
+  );
 
   Future<void> _signUp() async {
     if (_submitting || !_formKey.currentState!.validate()) return;
@@ -82,9 +86,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
       if (response.statusCode == 201) {
         await showAppDialog(
           context,
-          title: 'Inscription réussie',
-          message:
-              'Votre compte a bien été créé. Connectez-vous pour continuer.',
+          title: context.l10n.signUpSuccessTitle,
+          message: context.l10n.signUpSuccessMessage,
           success: true,
         );
         if (!mounted) return;
@@ -95,7 +98,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       } else if (response.statusCode == 422 && response.data['errors'] is Map) {
         _showError(_validationMessage(response.data['errors']));
       } else {
-        _showError("L'inscription a échoué. Veuillez réessayer.");
+        _showError(context.l10n.signUpFailed);
       }
     } on DioException catch (e) {
       debugPrint('Erreur inscription: ${e.type} ${e.response?.statusCode}');
@@ -103,22 +106,25 @@ class _SignUpScreenState extends State<SignUpScreen> {
       _showError(
         e.type == DioExceptionType.connectionError ||
                 e.type == DioExceptionType.connectionTimeout
-            ? 'Impossible de joindre le serveur. Vérifiez votre connexion.'
-            : 'Une erreur est survenue (${e.type.name}${e.response?.statusCode != null ? ' ${e.response!.statusCode}' : ''}). ${e.message ?? ''}',
+            ? context.l10n.serverUnreachable
+            : context.l10n.errorWithDetails(
+                '${e.type.name}${e.response?.statusCode != null ? ' ${e.response!.statusCode}' : ''}',
+              ),
       );
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
   }
 
-  String? _required(String? value) =>
-      (value == null || value.trim().isEmpty) ? 'Champ obligatoire' : null;
+  String? _required(String? value) => (value == null || value.trim().isEmpty)
+      ? context.l10n.requiredField
+      : null;
 
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
-      title: 'Créer un compte',
-      subtitle: 'Rejoignez la communauté et agissez pour votre ville.',
+      title: context.l10n.createAccount,
+      subtitle: context.l10n.signUpSubtitle,
       children: [
         Form(
           key: _formKey,
@@ -130,7 +136,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 children: [
                   Expanded(
                     child: AppTextField(
-                      label: 'Prénom',
+                      label: context.l10n.firstName,
                       hint: 'Kossi',
                       controller: _firstNameController,
                       textCapitalization: TextCapitalization.words,
@@ -138,9 +144,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       textInputAction: TextInputAction.next,
                       validator: (value) {
                         final v = (value ?? '').trim();
-                        if (v.isEmpty) return 'Champ obligatoire';
+                        if (v.isEmpty) return context.l10n.requiredField;
                         if (v.length < 2 || v.length > 30) {
-                          return '2 à 30 caractères';
+                          return context.l10n.range2to30;
                         }
                         return null;
                       },
@@ -149,7 +155,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: AppTextField(
-                      label: 'Nom',
+                      label: context.l10n.lastName,
                       hint: 'Agbodjan',
                       controller: _lastNameController,
                       textCapitalization: TextCapitalization.words,
@@ -162,16 +168,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ),
               const SizedBox(height: 20),
               AppTextField(
-                label: 'E-mail',
-                hint: 'nom@exemple.com',
+                label: context.l10n.email,
+                hint: context.l10n.emailHint,
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
                 prefixIcon: Icons.mail_outline_rounded,
                 validator: (value) {
                   final v = (value ?? '').trim();
-                  if (v.isEmpty) return 'Champ obligatoire';
+                  if (v.isEmpty) return context.l10n.requiredField;
                   if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v)) {
-                    return "Adresse e-mail invalide";
+                    return context.l10n.invalidEmail;
                   }
                   return null;
                 },
@@ -180,27 +186,27 @@ class _SignUpScreenState extends State<SignUpScreen> {
               PhoneNumberField(controller: _phoneController),
               const SizedBox(height: 20),
               AppPasswordField(
-                label: 'Mot de passe',
+                label: context.l10n.password,
                 controller: _passwordController,
                 validator: (value) {
                   if (value == null || value.length < 6) {
-                    return 'Au moins 6 caractères';
+                    return context.l10n.min6;
                   }
-                  if (value.length > 20) return '20 caractères maximum';
+                  if (value.length > 20) return context.l10n.max20;
                   return null;
                 },
               ),
               const SizedBox(height: 20),
               AppPasswordField(
-                label: 'Confirmer le mot de passe',
+                label: context.l10n.confirmPassword,
                 controller: _confirmController,
                 validator: (value) => value != _passwordController.text
-                    ? 'Les mots de passe ne correspondent pas'
+                    ? context.l10n.passwordsMismatch
                     : null,
               ),
               const SizedBox(height: 28),
               AppButton(
-                label: 'Créer mon compte',
+                label: context.l10n.createMyAccount,
                 loading: _submitting,
                 onPressed: _signUp,
               ),
@@ -209,7 +215,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'Déjà inscrit ?',
+                    context.l10n.alreadyRegistered,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -221,7 +227,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         builder: (context) => const SignInScreen(),
                       ),
                     ),
-                    child: const Text('Se connecter'),
+                    child: Text(context.l10n.signInButton),
                   ),
                 ],
               ),

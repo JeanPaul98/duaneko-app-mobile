@@ -5,6 +5,6 @@ class Endpoints {
   //   flutter run --dart-define=API_URL=http://192.168.1.20:8000/api
   static const String baseUrl = String.fromEnvironment(
     'API_URL',
-    defaultValue: 'http://10.0.117.166:8000/api',
+    defaultValue: 'https://duaneko.173-212-204-129.sslip.io/api',
   );
 }
