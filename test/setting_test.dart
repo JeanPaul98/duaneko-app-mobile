@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class _Server implements HttpClientAdapter {
   Map<String, dynamic> user;
   bool online = true;
+  final statuses = <String, int>{};
   final sent = <Object?>[];
   _Server(this.user);
 
@@ -21,7 +22,7 @@ class _Server implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
-    if (options.method == 'PUT') sent.add(options.data);
+    if (options.method != 'GET') sent.add(options.data ?? options.path);
     if (!online) {
       throw DioException.connectionError(
         requestOptions: options,
@@ -30,7 +31,7 @@ class _Server implements HttpClientAdapter {
     }
     return ResponseBody.fromString(
       jsonEncode({'user': user}),
-      200,
+      statuses[options.path] ?? 200,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
       },
@@ -67,6 +68,7 @@ void main() {
     final server = await open(tester, {
       'email': 'ama@example.test',
       'notify_email': true,
+      'email_verified_at': '2026-12-23T10:00:00Z',
       'locale': 'fr',
     });
     expect(server.sent, isEmpty);
@@ -90,6 +92,7 @@ void main() {
     final server = await open(tester, {
       'email': 'ama@example.test',
       'notify_email': true,
+      'email_verified_at': '2026-12-23T10:00:00Z',
       'locale': 'en',
     });
     expect(server.sent, [
@@ -102,5 +105,54 @@ void main() {
   ) async {
     await open(tester, {'email': 'ama@example.test'});
     expect(find.byType(SwitchListTile), findsNothing);
+  });
+
+  testWidgets('adresse corrigée puis confirmée par code', (tester) async {
+    final server = await open(tester, {
+      'email': 'faute@example.test',
+      'notify_email': true,
+      'email_verified_at': null,
+      'locale': 'fr',
+    });
+    // Pas de suivi tant que l'adresse n'est pas confirmée.
+    expect(find.byType(SwitchListTile), findsNothing);
+
+    await tester.tap(find.text('Confirmer mon e-mail'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'ama@example.test');
+    await tester.tap(find.text('Envoyer le code'));
+    await tester.pumpAndSettle();
+    expect(server.sent, [
+      {'email': 'ama@example.test'},
+      '/auth/me/email/code',
+    ]);
+    expect(find.textContaining('ama@example.test'), findsOneWidget);
+
+    // Code incomplet : rien n'est envoyé.
+    await tester.enterText(find.byType(TextFormField), '12');
+    await tester.tap(find.text('Valider'));
+    await tester.pumpAndSettle();
+    expect(server.sent, hasLength(2));
+
+    // Code refusé : on reste sur l'écran.
+    server.statuses['/auth/me/email/verify'] = 422;
+    await tester.enterText(find.byType(TextFormField), '000000');
+    await tester.tap(find.text('Valider'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('incorrect ou expiré'), findsOneWidget);
+    Navigator.of(tester.element(find.byType(Dialog))).pop();
+    await tester.pumpAndSettle();
+
+    server.statuses.clear();
+    server.user = {
+      ...server.user,
+      'email': 'ama@example.test',
+      'email_verified_at': '2026-12-23T10:00:00Z',
+    };
+    await tester.enterText(find.byType(TextFormField), '012345');
+    await tester.tap(find.text('Valider'));
+    await tester.pumpAndSettle();
+    expect(server.sent.last, {'code': '012345'});
+    expect(isOn(tester), isTrue);
   });
 }

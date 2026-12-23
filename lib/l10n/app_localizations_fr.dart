@@ -205,7 +205,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errPhoneTaken => 'Ce numéro de téléphone est déjà utilisé.';
 
   @override
-  String get errEmailInvalid => 'L\'adresse e-mail n\'est pas valide.';
+  String get errEmailInvalid =>
+      'L\'adresse e-mail n\'est pas valide ou est déjà utilisée.';
 
   @override
   String get errPasswordRange =>
@@ -491,6 +492,41 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get emailUpdates => 'Suivi de mes signalements par e-mail';
+
+  @override
+  String get emailAddress => 'Adresse e-mail';
+
+  @override
+  String get emailAdd => 'Ajouter mon e-mail';
+
+  @override
+  String get emailConfirm => 'Confirmer mon e-mail';
+
+  @override
+  String get emailWhy =>
+      'Nous vous enverrons un code pour vérifier que cette adresse est bien la vôtre.';
+
+  @override
+  String get emailCodeMissing => 'Je n’ai pas reçu le code';
+
+  @override
+  String get emailCodeTooMany =>
+      'Trop de demandes. Utilisez le dernier code reçu ou réessayez plus tard.';
+
+  @override
+  String get emailCodeWrong =>
+      'Code incorrect ou expiré. Vérifiez-le ou demandez-en un nouveau.';
+
+  @override
+  String get emailCodeSixDigits => 'Le code contient 6 chiffres.';
+
+  @override
+  String get emailConfirmed => 'Adresse e-mail confirmée.';
+
+  @override
+  String emailCodeSentTo(String email) {
+    return 'Entrez le code envoyé à $email. Pensez à regarder dans les indésirables.';
+  }
 
   @override
   String get statusPending => 'En attente';

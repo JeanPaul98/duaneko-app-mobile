@@ -10,6 +10,7 @@ import '../theme/app_theme.dart';
 import '../widgets/language_sheet.dart';
 import '../widgets/theme_sheet.dart';
 import 'authentification/sign_in_screen.dart';
+import 'profile/email_screen.dart';
 import 'profile/statistiques_screen.dart';
 
 class SettingScreen extends StatefulWidget {
@@ -129,6 +130,7 @@ class _SettingScreenState extends State<SettingScreen> {
     final scheme = theme.colorScheme;
     final phone = '${userInfo['phone_number'] ?? ''}';
     final email = '${userInfo['email'] ?? ''}';
+    final emailVerified = userInfo['email_verified_at'] != null;
 
     return Scaffold(
       body: SafeArea(
@@ -236,17 +238,39 @@ class _SettingScreenState extends State<SettingScreen> {
                     press: () => showThemeSheet(context),
                   ),
                   const Divider(indent: 68),
-                  // Absent pour un visiteur, un compte sans e-mail ou un
-                  // serveur qui n'a pas encore cette option.
-                  if (userInfo['notify_email'] case final bool notify
-                      when email.isNotEmpty) ...[
-                    SwitchListTile(
-                      value: notify,
-                      onChanged: _setNotifyEmail,
-                      title: Text(context.l10n.emailUpdates),
-                      subtitle: Text(email, overflow: TextOverflow.ellipsis),
+                  // Absent pour un visiteur, ou si le serveur n'a pas encore
+                  // cette option.
+                  if (userInfo['notify_email'] case final bool notify) ...[
+                    ProfileMenu(
+                      icon: Icons.mail_outline_rounded,
+                      text: email.isEmpty
+                          ? context.l10n.emailAdd
+                          : emailVerified
+                          ? context.l10n.emailAddress
+                          : context.l10n.emailConfirm,
+                      press: () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => EmailScreen(
+                              email: email,
+                              verified: emailVerified,
+                            ),
+                          ),
+                        );
+                        await getUserConnect();
+                      },
                     ),
                     const Divider(indent: 68),
+                    if (emailVerified) ...[
+                      SwitchListTile(
+                        value: notify,
+                        onChanged: _setNotifyEmail,
+                        title: Text(context.l10n.emailUpdates),
+                        subtitle: Text(email, overflow: TextOverflow.ellipsis),
+                      ),
+                      const Divider(indent: 68),
+                    ],
                   ],
                   ProfileMenu(
                     icon: Icons.bar_chart_rounded,

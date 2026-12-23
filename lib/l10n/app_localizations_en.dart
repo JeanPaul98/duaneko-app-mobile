@@ -204,7 +204,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errPhoneTaken => 'This phone number is already in use.';
 
   @override
-  String get errEmailInvalid => 'The email address is not valid.';
+  String get errEmailInvalid =>
+      'The email address is invalid or already in use.';
 
   @override
   String get errPasswordRange =>
@@ -481,6 +482,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emailUpdates => 'Email updates on my reports';
+
+  @override
+  String get emailAddress => 'Email address';
+
+  @override
+  String get emailAdd => 'Add my email';
+
+  @override
+  String get emailConfirm => 'Confirm my email';
+
+  @override
+  String get emailWhy =>
+      'We will send you a code to check that this address is yours.';
+
+  @override
+  String get emailCodeMissing => 'I didn’t get the code';
+
+  @override
+  String get emailCodeTooMany =>
+      'Too many requests. Use the last code you received or try again later.';
+
+  @override
+  String get emailCodeWrong =>
+      'Wrong or expired code. Check it or ask for a new one.';
+
+  @override
+  String get emailCodeSixDigits => 'The code has 6 digits.';
+
+  @override
+  String get emailConfirmed => 'Email address confirmed.';
+
+  @override
+  String emailCodeSentTo(String email) {
+    return 'Enter the code sent to $email. Remember to check your spam folder.';
+  }
 
   @override
   String get statusPending => 'Pending';

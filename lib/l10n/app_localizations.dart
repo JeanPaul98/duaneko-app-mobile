@@ -473,7 +473,7 @@ abstract class AppLocalizations {
   /// No description provided for @errEmailInvalid.
   ///
   /// In fr, this message translates to:
-  /// **'L\'adresse e-mail n\'est pas valide.'**
+  /// **'L\'adresse e-mail n\'est pas valide ou est déjà utilisée.'**
   String get errEmailInvalid;
 
   /// No description provided for @errPasswordRange.
@@ -991,6 +991,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Suivi de mes signalements par e-mail'**
   String get emailUpdates;
+
+  /// No description provided for @emailAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse e-mail'**
+  String get emailAddress;
+
+  /// No description provided for @emailAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter mon e-mail'**
+  String get emailAdd;
+
+  /// No description provided for @emailConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer mon e-mail'**
+  String get emailConfirm;
+
+  /// No description provided for @emailWhy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous vous enverrons un code pour vérifier que cette adresse est bien la vôtre.'**
+  String get emailWhy;
+
+  /// No description provided for @emailCodeMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je n’ai pas reçu le code'**
+  String get emailCodeMissing;
+
+  /// No description provided for @emailCodeTooMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de demandes. Utilisez le dernier code reçu ou réessayez plus tard.'**
+  String get emailCodeTooMany;
+
+  /// No description provided for @emailCodeWrong.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code incorrect ou expiré. Vérifiez-le ou demandez-en un nouveau.'**
+  String get emailCodeWrong;
+
+  /// No description provided for @emailCodeSixDigits.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le code contient 6 chiffres.'**
+  String get emailCodeSixDigits;
+
+  /// No description provided for @emailConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse e-mail confirmée.'**
+  String get emailConfirmed;
+
+  /// No description provided for @emailCodeSentTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez le code envoyé à {email}. Pensez à regarder dans les indésirables.'**
+  String emailCodeSentTo(String email);
 
   /// No description provided for @statusPending.
   ///
