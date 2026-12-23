@@ -136,7 +136,13 @@
   "reportSentTitle": "Report sent",
   "reportSentMessage": "Thank you! Your report has been saved.",
   "reportReference": "Reference: {reference}",
-  "@reportReference": { "placeholders": { "reference": { "type": "String" } } },
+  "@reportReference": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
   "accountInactive": "This account is not active. Contact your administrator.",
   "photoAccessError": "Unable to access the camera or gallery.",
   "gpsUnavailable": "GPS position unavailable. Turn on location, then try again.",
@@ -178,7 +184,13 @@
   "emailCodeSixDigits": "The code has 6 digits.",
   "emailConfirmed": "Email address confirmed.",
   "emailCodeSentTo": "Enter the code sent to {email}. Remember to check your spam folder.",
-  "@emailCodeSentTo": {"placeholders": {"email": {"type": "String"}}},
+  "@emailCodeSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "statusPending": "Pending",
   "statusInProgress": "In progress",
   "statusDone": "Resolved",
@@ -207,5 +219,62 @@
   "chooseTheme": "Choose theme",
   "themeSystem": "Automatic (system)",
   "themeLight": "Light",
-  "themeDark": "Dark"
+  "themeDark": "Dark",
+  "cancel": "Cancel",
+  "navMissions": "Missions",
+  "missionsEmpty": "No missions right now.",
+  "missionsOffline": "Offline: last known list.",
+  "missionToAccept": "To accept",
+  "missionAccepted": "Accepted",
+  "missionAccept": "Accept mission",
+  "missionDecline": "Decline",
+  "missionDeclineReason": "Reason for declining",
+  "missionStart": "Start work",
+  "missionComplete": "Finish work",
+  "missionPhotosBefore": "Photos before the work",
+  "missionPhotosAfter": "Photos after the work",
+  "missionNote": "Work done",
+  "missionMinutes": "Time spent (minutes)",
+  "missionMaterials": "Materials used",
+  "missionChecklist": "Steps",
+  "missionDirections": "Directions",
+  "missionWaiting": "Waiting to be sent",
+  "missionProofMissing": "Add a note and at least one photo taken after the work.",
+  "missionInvalidNumber": "Invalid number",
+  "queueTitle": "Waiting to be sent",
+  "queueEmpty": "Everything has been sent.",
+  "queuePending": "Will be sent when the network is back.",
+  "queueLogin": "Sign in with the account that created it to send it.",
+  "queueFailed": "Refused by the server",
+  "queueConflict": "The mission has changed",
+  "queueFileMissing": "A photo is missing from the phone.",
+  "queueDelete": "Delete",
+  "queueDeleteConfirm": "This item will be lost permanently.",
+  "savedOfflineTitle": "Saved on your phone",
+  "savedOfflineMessage": "No network right now. It will be sent automatically when you open the app with a connection.",
+  "draftRestored": "Your draft has been restored.",
+  "missionCost": "Cost ({currency})",
+  "missionDue": "Due by {date}",
+  "queueCount": "{count, plural, =1{1 item waiting to be sent} other{{count} items waiting to be sent}}",
+  "@missionCost": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "@missionDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@queueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

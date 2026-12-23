@@ -606,4 +606,127 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get themeDark => 'Sombre';
+
+  @override
+  String get cancel => 'Annuler';
+
+  @override
+  String get navMissions => 'Missions';
+
+  @override
+  String get missionsEmpty => 'Aucune mission pour le moment.';
+
+  @override
+  String get missionsOffline => 'Hors ligne : dernière liste connue.';
+
+  @override
+  String get missionToAccept => 'À accepter';
+
+  @override
+  String get missionAccepted => 'Acceptée';
+
+  @override
+  String get missionAccept => 'Accepter la mission';
+
+  @override
+  String get missionDecline => 'Refuser';
+
+  @override
+  String get missionDeclineReason => 'Motif du refus';
+
+  @override
+  String get missionStart => 'Démarrer l\'intervention';
+
+  @override
+  String get missionComplete => 'Terminer l\'intervention';
+
+  @override
+  String get missionPhotosBefore => 'Photos avant le travail';
+
+  @override
+  String get missionPhotosAfter => 'Photos après le travail';
+
+  @override
+  String get missionNote => 'Travail effectué';
+
+  @override
+  String get missionMinutes => 'Temps passé (minutes)';
+
+  @override
+  String get missionMaterials => 'Matériel utilisé';
+
+  @override
+  String get missionChecklist => 'Étapes';
+
+  @override
+  String get missionDirections => 'Itinéraire';
+
+  @override
+  String get missionWaiting => 'En attente d\'envoi';
+
+  @override
+  String get missionProofMissing =>
+      'Ajoutez une note et au moins une photo prise après le travail.';
+
+  @override
+  String get missionInvalidNumber => 'Nombre invalide';
+
+  @override
+  String get queueTitle => 'Envois en attente';
+
+  @override
+  String get queueEmpty => 'Tout a été envoyé.';
+
+  @override
+  String get queuePending => 'Sera envoyé dès que le réseau revient.';
+
+  @override
+  String get queueLogin =>
+      'Reconnectez-vous avec le compte qui l\'a créé pour l\'envoyer.';
+
+  @override
+  String get queueFailed => 'Refusé par le serveur';
+
+  @override
+  String get queueConflict => 'La mission a changé entre-temps';
+
+  @override
+  String get queueFileMissing => 'Une photo est introuvable sur le téléphone.';
+
+  @override
+  String get queueDelete => 'Supprimer';
+
+  @override
+  String get queueDeleteConfirm => 'Cet envoi sera perdu définitivement.';
+
+  @override
+  String get savedOfflineTitle => 'Enregistré sur le téléphone';
+
+  @override
+  String get savedOfflineMessage =>
+      'Pas de réseau pour le moment. L\'envoi se fera automatiquement quand vous ouvrirez l\'application avec une connexion.';
+
+  @override
+  String get draftRestored => 'Votre brouillon a été retrouvé.';
+
+  @override
+  String missionCost(String currency) {
+    return 'Coût ($currency)';
+  }
+
+  @override
+  String missionDue(String date) {
+    return 'À faire avant le $date';
+  }
+
+  @override
+  String queueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count envois en attente',
+      one: '1 envoi en attente',
+    );
+    return '$_temp0';
+  }
 }

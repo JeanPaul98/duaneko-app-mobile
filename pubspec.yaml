@@ -73,6 +73,9 @@ dependencies:
   # JWT
   jwt_decode: ^0.3.1
   jwt_decoder: ^2.0.1
+  path_provider: ^2.1.6
+  flutter_secure_storage: ^11.2.0
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

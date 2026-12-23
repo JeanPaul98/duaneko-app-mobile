@@ -136,7 +136,13 @@
   "reportSentTitle": "Signalement envoyé",
   "reportSentMessage": "Merci ! Votre signalement a bien été enregistré.",
   "reportReference": "Référence : {reference}",
-  "@reportReference": { "placeholders": { "reference": { "type": "String" } } },
+  "@reportReference": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
   "accountInactive": "Ce compte n'est pas actif. Contactez votre administrateur.",
   "photoAccessError": "Impossible d'accéder à l'appareil photo ou à la galerie.",
   "gpsUnavailable": "Position GPS indisponible. Activez la localisation, puis réessayez.",
@@ -178,7 +184,13 @@
   "emailCodeSixDigits": "Le code contient 6 chiffres.",
   "emailConfirmed": "Adresse e-mail confirmée.",
   "emailCodeSentTo": "Entrez le code envoyé à {email}. Pensez à regarder dans les indésirables.",
-  "@emailCodeSentTo": {"placeholders": {"email": {"type": "String"}}},
+  "@emailCodeSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "statusPending": "En attente",
   "statusInProgress": "En cours",
   "statusDone": "Résolu",
@@ -207,5 +219,62 @@
   "chooseTheme": "Choisir le thème",
   "themeSystem": "Automatique (système)",
   "themeLight": "Clair",
-  "themeDark": "Sombre"
+  "themeDark": "Sombre",
+  "cancel": "Annuler",
+  "navMissions": "Missions",
+  "missionsEmpty": "Aucune mission pour le moment.",
+  "missionsOffline": "Hors ligne : dernière liste connue.",
+  "missionToAccept": "À accepter",
+  "missionAccepted": "Acceptée",
+  "missionAccept": "Accepter la mission",
+  "missionDecline": "Refuser",
+  "missionDeclineReason": "Motif du refus",
+  "missionStart": "Démarrer l'intervention",
+  "missionComplete": "Terminer l'intervention",
+  "missionPhotosBefore": "Photos avant le travail",
+  "missionPhotosAfter": "Photos après le travail",
+  "missionNote": "Travail effectué",
+  "missionMinutes": "Temps passé (minutes)",
+  "missionMaterials": "Matériel utilisé",
+  "missionChecklist": "Étapes",
+  "missionDirections": "Itinéraire",
+  "missionWaiting": "En attente d'envoi",
+  "missionProofMissing": "Ajoutez une note et au moins une photo prise après le travail.",
+  "missionInvalidNumber": "Nombre invalide",
+  "queueTitle": "Envois en attente",
+  "queueEmpty": "Tout a été envoyé.",
+  "queuePending": "Sera envoyé dès que le réseau revient.",
+  "queueLogin": "Reconnectez-vous avec le compte qui l'a créé pour l'envoyer.",
+  "queueFailed": "Refusé par le serveur",
+  "queueConflict": "La mission a changé entre-temps",
+  "queueFileMissing": "Une photo est introuvable sur le téléphone.",
+  "queueDelete": "Supprimer",
+  "queueDeleteConfirm": "Cet envoi sera perdu définitivement.",
+  "savedOfflineTitle": "Enregistré sur le téléphone",
+  "savedOfflineMessage": "Pas de réseau pour le moment. L'envoi se fera automatiquement quand vous ouvrirez l'application avec une connexion.",
+  "draftRestored": "Votre brouillon a été retrouvé.",
+  "missionCost": "Coût ({currency})",
+  "missionDue": "À faire avant le {date}",
+  "queueCount": "{count, plural, =1{1 envoi en attente} other{{count} envois en attente}}",
+  "@missionCost": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "@missionDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@queueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

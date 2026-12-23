@@ -78,6 +78,10 @@ class ApiClient {
 
           request.headers['Authorization'] = 'Bearer $newToken';
           request.extra['retried'] = true;
+          // Un formulaire déjà envoyé ne peut pas repartir tel quel.
+          if (request.data case final FormData form) {
+            request.data = form.clone();
+          }
           try {
             handler.resolve(await dio.fetch(request));
           } on DioException catch (e) {

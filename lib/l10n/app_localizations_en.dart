@@ -596,4 +596,127 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeDark => 'Dark';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get navMissions => 'Missions';
+
+  @override
+  String get missionsEmpty => 'No missions right now.';
+
+  @override
+  String get missionsOffline => 'Offline: last known list.';
+
+  @override
+  String get missionToAccept => 'To accept';
+
+  @override
+  String get missionAccepted => 'Accepted';
+
+  @override
+  String get missionAccept => 'Accept mission';
+
+  @override
+  String get missionDecline => 'Decline';
+
+  @override
+  String get missionDeclineReason => 'Reason for declining';
+
+  @override
+  String get missionStart => 'Start work';
+
+  @override
+  String get missionComplete => 'Finish work';
+
+  @override
+  String get missionPhotosBefore => 'Photos before the work';
+
+  @override
+  String get missionPhotosAfter => 'Photos after the work';
+
+  @override
+  String get missionNote => 'Work done';
+
+  @override
+  String get missionMinutes => 'Time spent (minutes)';
+
+  @override
+  String get missionMaterials => 'Materials used';
+
+  @override
+  String get missionChecklist => 'Steps';
+
+  @override
+  String get missionDirections => 'Directions';
+
+  @override
+  String get missionWaiting => 'Waiting to be sent';
+
+  @override
+  String get missionProofMissing =>
+      'Add a note and at least one photo taken after the work.';
+
+  @override
+  String get missionInvalidNumber => 'Invalid number';
+
+  @override
+  String get queueTitle => 'Waiting to be sent';
+
+  @override
+  String get queueEmpty => 'Everything has been sent.';
+
+  @override
+  String get queuePending => 'Will be sent when the network is back.';
+
+  @override
+  String get queueLogin =>
+      'Sign in with the account that created it to send it.';
+
+  @override
+  String get queueFailed => 'Refused by the server';
+
+  @override
+  String get queueConflict => 'The mission has changed';
+
+  @override
+  String get queueFileMissing => 'A photo is missing from the phone.';
+
+  @override
+  String get queueDelete => 'Delete';
+
+  @override
+  String get queueDeleteConfirm => 'This item will be lost permanently.';
+
+  @override
+  String get savedOfflineTitle => 'Saved on your phone';
+
+  @override
+  String get savedOfflineMessage =>
+      'No network right now. It will be sent automatically when you open the app with a connection.';
+
+  @override
+  String get draftRestored => 'Your draft has been restored.';
+
+  @override
+  String missionCost(String currency) {
+    return 'Cost ($currency)';
+  }
+
+  @override
+  String missionDue(String date) {
+    return 'Due by $date';
+  }
+
+  @override
+  String queueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items waiting to be sent',
+      one: '1 item waiting to be sent',
+    );
+    return '$_temp0';
+  }
 }

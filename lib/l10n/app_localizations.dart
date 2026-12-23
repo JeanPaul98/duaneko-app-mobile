@@ -1207,6 +1207,222 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Sombre'**
   String get themeDark;
+
+  /// No description provided for @cancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get cancel;
+
+  /// No description provided for @navMissions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Missions'**
+  String get navMissions;
+
+  /// No description provided for @missionsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune mission pour le moment.'**
+  String get missionsEmpty;
+
+  /// No description provided for @missionsOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors ligne : dernière liste connue.'**
+  String get missionsOffline;
+
+  /// No description provided for @missionToAccept.
+  ///
+  /// In fr, this message translates to:
+  /// **'À accepter'**
+  String get missionToAccept;
+
+  /// No description provided for @missionAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acceptée'**
+  String get missionAccepted;
+
+  /// No description provided for @missionAccept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter la mission'**
+  String get missionAccept;
+
+  /// No description provided for @missionDecline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get missionDecline;
+
+  /// No description provided for @missionDeclineReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif du refus'**
+  String get missionDeclineReason;
+
+  /// No description provided for @missionStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Démarrer l\'intervention'**
+  String get missionStart;
+
+  /// No description provided for @missionComplete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer l\'intervention'**
+  String get missionComplete;
+
+  /// No description provided for @missionPhotosBefore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos avant le travail'**
+  String get missionPhotosBefore;
+
+  /// No description provided for @missionPhotosAfter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos après le travail'**
+  String get missionPhotosAfter;
+
+  /// No description provided for @missionNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Travail effectué'**
+  String get missionNote;
+
+  /// No description provided for @missionMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temps passé (minutes)'**
+  String get missionMinutes;
+
+  /// No description provided for @missionMaterials.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matériel utilisé'**
+  String get missionMaterials;
+
+  /// No description provided for @missionChecklist.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étapes'**
+  String get missionChecklist;
+
+  /// No description provided for @missionDirections.
+  ///
+  /// In fr, this message translates to:
+  /// **'Itinéraire'**
+  String get missionDirections;
+
+  /// No description provided for @missionWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente d\'envoi'**
+  String get missionWaiting;
+
+  /// No description provided for @missionProofMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez une note et au moins une photo prise après le travail.'**
+  String get missionProofMissing;
+
+  /// No description provided for @missionInvalidNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre invalide'**
+  String get missionInvalidNumber;
+
+  /// No description provided for @queueTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envois en attente'**
+  String get queueTitle;
+
+  /// No description provided for @queueEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout a été envoyé.'**
+  String get queueEmpty;
+
+  /// No description provided for @queuePending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sera envoyé dès que le réseau revient.'**
+  String get queuePending;
+
+  /// No description provided for @queueLogin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reconnectez-vous avec le compte qui l\'a créé pour l\'envoyer.'**
+  String get queueLogin;
+
+  /// No description provided for @queueFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusé par le serveur'**
+  String get queueFailed;
+
+  /// No description provided for @queueConflict.
+  ///
+  /// In fr, this message translates to:
+  /// **'La mission a changé entre-temps'**
+  String get queueConflict;
+
+  /// No description provided for @queueFileMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une photo est introuvable sur le téléphone.'**
+  String get queueFileMissing;
+
+  /// No description provided for @queueDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get queueDelete;
+
+  /// No description provided for @queueDeleteConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet envoi sera perdu définitivement.'**
+  String get queueDeleteConfirm;
+
+  /// No description provided for @savedOfflineTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistré sur le téléphone'**
+  String get savedOfflineTitle;
+
+  /// No description provided for @savedOfflineMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réseau pour le moment. L\'envoi se fera automatiquement quand vous ouvrirez l\'application avec une connexion.'**
+  String get savedOfflineMessage;
+
+  /// No description provided for @draftRestored.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre brouillon a été retrouvé.'**
+  String get draftRestored;
+
+  /// No description provided for @missionCost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coût ({currency})'**
+  String missionCost(String currency);
+
+  /// No description provided for @missionDue.
+  ///
+  /// In fr, this message translates to:
+  /// **'À faire avant le {date}'**
+  String missionDue(String date);
+
+  /// No description provided for @queueCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 envoi en attente} other{{count} envois en attente}}'**
+  String queueCount(int count);
 }
 
 class _AppLocalizationsDelegate

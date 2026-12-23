@@ -1,19 +1,20 @@
+import 'dart:async';
 import 'dart:io';
-import 'dart:math';
 
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:jwt_decode/jwt_decode.dart';
 import '../l10n/l10n.dart';
 
 import '../models/category.dart';
 import '../services/api_client.dart';
 import '../services/category_service.dart';
+import '../services/local_store.dart';
+import '../services/offline_queue.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_widgets.dart';
+import 'queue_screen.dart';
 
 class ReportPublic extends StatefulWidget {
   const ReportPublic({super.key});
@@ -60,26 +61,76 @@ class _ReportPublicState extends State<ReportPublic> {
 
   bool _anonymous = true;
   bool _loggedIn = false;
-  String _token = '';
   bool _submitting = false;
 
-  // Clé anti-doublon : conservée tant que le même signalement est réessayé,
-  // renouvelée dès que son contenu change.
-  String? _idempotencyKey;
-  String? _idempotencyContent;
+  final _draft = DraftStore('report');
+  Timer? _saveTimer;
 
   @override
   void initState() {
     super.initState();
+    _descriptionController.addListener(_saveDraft);
     _loadSession();
-    _loadCategories();
+    _start();
     _locate();
+  }
+
+  // --------------------------------------------------------------- Brouillon
+
+  Future<void> _start() async {
+    _setCategories(await CategoryService.cached());
+    _restoreDraft();
+    await _loadCategories();
+  }
+
+  /// Saisie retrouvée après une fermeture de l'application.
+  Future<void> _restoreDraft() async {
+    final draft = await _draft.load();
+    // L'utilisateur a pu commencer à écrire pendant la lecture.
+    if (draft == null || !mounted || _hasContent) return;
+    final fields = draft.fields;
+    setState(() {
+      _category = _categories.firstWhere(
+        (c) => c.code == fields['category'],
+        orElse: () => _category,
+      );
+      _subcategory = _category.children
+          .where((s) => s.id == fields['subcategory'])
+          .firstOrNull;
+      _danger = fields['danger'] == true;
+      _image = draft.files.firstOrNull;
+      _descriptionController.text = '${fields['description'] ?? ''}';
+    });
+    if (_hasContent) showAppSnack(context, context.l10n.draftRestored);
+  }
+
+  bool get _hasContent =>
+      _image != null || _descriptionController.text.trim().isNotEmpty;
+
+  void _saveDraft() {
+    _saveTimer?.cancel();
+    _saveTimer = Timer(const Duration(milliseconds: 400), _writeDraft);
+  }
+
+  void _writeDraft() {
+    if (!_hasContent) {
+      _draft.clear();
+      return;
+    }
+    _draft.save(
+      {
+        'category': _category.code,
+        'subcategory': _subcategory?.id,
+        'danger': _danger,
+        'description': _descriptionController.text,
+      },
+      [?_image],
+    );
   }
 
   // -------------------------------------------------------------- Catégories
 
   Future<void> _loadCategories() async {
-    _setCategories(await CategoryService.cached());
     final fresh = await CategoryService.fetch();
     if (fresh != null) _setCategories(fresh);
   }
@@ -108,10 +159,15 @@ class _ReportPublicState extends State<ReportPublic> {
       _subcategoryMissing = false;
       _photoMissing = false;
     });
+    _saveDraft();
   }
 
   @override
   void dispose() {
+    if (_saveTimer?.isActive ?? false) {
+      _saveTimer!.cancel();
+      _writeDraft();
+    }
     _descriptionController.dispose();
     super.dispose();
   }
@@ -120,7 +176,6 @@ class _ReportPublicState extends State<ReportPublic> {
     final token = await ApiClient.getToken() ?? '';
     if (!mounted) return;
     setState(() {
-      _token = token;
       _loggedIn = token.isNotEmpty;
       // Sans compte, le signalement ne peut être qu'anonyme.
       if (!_loggedIn) _anonymous = true;
@@ -213,6 +268,7 @@ class _ReportPublicState extends State<ReportPublic> {
         _image = File(picked.path);
         _photoMissing = false;
       });
+      _saveDraft();
     } catch (e) {
       debugPrint('Erreur photo: $e');
       if (mounted) {
@@ -254,6 +310,7 @@ class _ReportPublicState extends State<ReportPublic> {
                 onTap: () {
                   Navigator.pop(sheetContext);
                   setState(() => _image = null);
+                  _saveDraft();
                 },
               ),
           ],
@@ -279,7 +336,6 @@ class _ReportPublicState extends State<ReportPublic> {
   void _reset() {
     setState(() {
       _descriptionController.clear();
-      _idempotencyKey = null;
       _image = null;
       _photoMissing = false;
       _category = _categories.first;
@@ -287,21 +343,11 @@ class _ReportPublicState extends State<ReportPublic> {
       _subcategoryMissing = false;
       _danger = false;
     });
+    _saveTimer?.cancel();
+    _draft.clear();
   }
 
   // ------------------------------------------------------------------ Envoi
-
-  String _keyFor(String content) {
-    if (_idempotencyKey == null || _idempotencyContent != content) {
-      final random = Random.secure();
-      _idempotencyKey = List.generate(
-        16,
-        (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-      ).join();
-      _idempotencyContent = content;
-    }
-    return _idempotencyKey!;
-  }
 
   Future<void> _submit() async {
     if (_submitting) return;
@@ -327,104 +373,56 @@ class _ReportPublicState extends State<ReportPublic> {
         return;
       }
 
-      final form = FormData.fromMap({
-        if (_image case final image?)
-          'image': await MultipartFile.fromFile(
-            image.path,
-            filename: image.path.split(RegExp(r'[\\/]')).last,
-          ),
-        'description': _descriptionController.text.trim(),
-        'type': _category.type,
-        'category_id': ?_category.id,
-        'subcategory_id': ?_subcategory?.id,
-        if (_danger) 'danger': '1',
-        'latitude': position.latitude,
-        'longitude': position.longitude,
-      });
+      final account = await OfflineQueue.currentAccount();
+      // Signalement anonyme : on n'envoie volontairement pas le jeton.
+      final owner = _anonymous ? null : account;
+      if (!mounted) return;
+      final item = QueueItem(
+        path: owner == null ? '/auth/reports/public' : '/auth/reports/$owner',
+        label: reportTypeLabel(context, _category.type, label: _category.name),
+        owner: owner,
+        fields: {
+          'description': _descriptionController.text.trim(),
+          'type': _category.type,
+          'category_id': _category.id,
+          'subcategory_id': _subcategory?.id,
+          if (_danger) 'danger': '1',
+          'latitude': position.latitude,
+          'longitude': position.longitude,
+        },
+      );
 
-      final anonymous = _anonymous || !_loggedIn;
-      final headers = {
-        'Idempotency-Key': _keyFor(
-          [
-            _image?.path,
-            _category.code,
-            _subcategory?.id,
-            _danger,
-            _descriptionController.text.trim(),
-            anonymous,
-          ].join('|'),
-        ),
-      };
-
-      final Response response;
-      if (anonymous) {
-        // Signalement anonyme : on n'envoie volontairement pas le jeton.
-        response = await ApiClient.dio.post(
-          '/auth/reports/public',
-          data: form,
-          options: Options(headers: headers, extra: {'auth': false}),
-        );
-      } else {
-        final userId = Jwt.parseJwt(_token)['sub'];
-        response = await ApiClient.dio.post(
-          '/auth/reports/$userId',
-          data: form,
-          options: Options(headers: headers),
-        );
+      final result = await OfflineQueue.instance.submit(item, [?_image]);
+      if (result.state == QueueState.failed) {
+        // La saisie est toujours à l'écran : on la corrige ici. La liste des
+        // catégories a peut-être changé entre-temps.
+        await OfflineQueue.instance.remove(item.id);
+        _loadCategories();
+        if (mounted) _showError(result.error ?? context.l10n.sendError);
+        return;
       }
-
-      final body = response.data;
-      final report = body is Map ? body['report'] : null;
-      final reference = report is Map ? report['reference']?.toString() : null;
 
       if (!mounted) return;
       _reset();
-      _showSuccess(reference);
-    } on DioException catch (e) {
-      debugPrint(
-        'Erreur signalement: ${e.type} ${e.response?.statusCode} ${e.response?.data ?? e.message}',
-      );
-      // Catégorie retirée ou modifiée entre-temps : on recharge la liste.
-      if (e.response?.statusCode == 422) _loadCategories();
-      if (mounted) _showError(_errorMessage(e));
+      if (result.state == null) {
+        final report = result.data is Map ? result.data['report'] : null;
+        _showSuccess(report is Map ? report['reference']?.toString() : null);
+      } else {
+        showAppDialog(
+          context,
+          title: context.l10n.savedOfflineTitle,
+          message: OfflineQueue.instance.needsLogin(item)
+              ? context.l10n.queueLogin
+              : context.l10n.savedOfflineMessage,
+          success: true,
+        );
+      }
     } catch (e) {
       debugPrint('Erreur signalement: $e');
-      if (mounted) {
-        _showError(context.l10n.sendError);
-      }
+      if (mounted) _showError(context.l10n.sendError);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
-  }
-
-  String _errorMessage(DioException e) {
-    final status = e.response?.statusCode;
-    final data = e.response?.data;
-
-    if (status == 401) {
-      return context.l10n.sessionExpired;
-    }
-    if (status == 422 && data is Map && data['errors'] is Map) {
-      return (data['errors'] as Map).values
-          .expand((v) => v is List ? v : [v])
-          .join('\n');
-    }
-    if (status == 413) return context.l10n.photoTooHeavy;
-
-    final network =
-        e.type == DioExceptionType.connectionError ||
-        e.type == DioExceptionType.connectionTimeout ||
-        e.type == DioExceptionType.sendTimeout ||
-        e.type == DioExceptionType.receiveTimeout;
-    if (network) {
-      return context.l10n.serverUnreachable;
-    }
-
-    final detail = data is Map ? (data['message'] ?? '').toString() : '';
-    final info = context.l10n.sendFailed(
-      '${e.type.name}${status != null ? ' $status' : ''}',
-    );
-    return '$info $detail'.trim();
   }
 
   // --------------------------------------------------------------------- UI
@@ -462,6 +460,7 @@ class _ReportPublicState extends State<ReportPublic> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
+              const QueueBanner(),
               _section(context.l10n.stepPhoto, 1, _photoCard(scheme)),
               _section(context.l10n.stepType, 2, _typePicker(scheme)),
               _section(context.l10n.stepLocation, 3, _locationCard(scheme)),
@@ -510,7 +509,10 @@ class _ReportPublicState extends State<ReportPublic> {
           children: [
             SwitchListTile(
               value: _danger,
-              onChanged: (value) => setState(() => _danger = value),
+              onChanged: (value) {
+                setState(() => _danger = value);
+                _saveDraft();
+              },
               title: Text(context.l10n.dangerTitle),
               subtitle: Text(context.l10n.dangerSubtitle),
             ),
@@ -718,10 +720,13 @@ class _ReportPublicState extends State<ReportPublic> {
                 ChoiceChip(
                   label: Text(sub.name),
                   selected: _subcategory?.id == sub.id,
-                  onSelected: (_) => setState(() {
-                    _subcategory = sub;
-                    _subcategoryMissing = false;
-                  }),
+                  onSelected: (_) {
+                    setState(() {
+                      _subcategory = sub;
+                      _subcategoryMissing = false;
+                    });
+                    _saveDraft();
+                  },
                 ),
             ],
           ),
