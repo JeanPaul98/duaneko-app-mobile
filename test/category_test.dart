@@ -126,6 +126,12 @@ void main() {
     await tester.tap(find.text('Éteint'));
     await settle(tester);
     expect(find.text('Choisissez une option.'), findsNothing);
+
+    // Danger immédiat : le rappel des secours apparaît.
+    expect(find.textContaining('services d’urgence'), findsNothing);
+    await tester.tap(find.text('Danger immédiat'));
+    await settle(tester);
+    expect(find.textContaining('services d’urgence'), findsOneWidget);
   });
 
   testWidgets('le suivi affiche les étapes et le motif', (tester) async {

@@ -51,6 +51,7 @@ class _ReportPublicState extends State<ReportPublic> {
   ReportCategory _category = CategoryService.fallback.first;
   ReportSubcategory? _subcategory;
   bool _subcategoryMissing = false;
+  bool _danger = false;
 
   Position? _position;
   DateTime? _positionAt;
@@ -284,6 +285,7 @@ class _ReportPublicState extends State<ReportPublic> {
       _category = _categories.first;
       _subcategory = null;
       _subcategoryMissing = false;
+      _danger = false;
     });
   }
 
@@ -335,6 +337,7 @@ class _ReportPublicState extends State<ReportPublic> {
         'type': _category.type,
         'category_id': ?_category.id,
         'subcategory_id': ?_subcategory?.id,
+        if (_danger) 'danger': '1',
         'latitude': position.latitude,
         'longitude': position.longitude,
       });
@@ -346,6 +349,7 @@ class _ReportPublicState extends State<ReportPublic> {
             _image?.path,
             _category.code,
             _subcategory?.id,
+            _danger,
             _descriptionController.text.trim(),
             anonymous,
           ].join('|'),
@@ -478,6 +482,7 @@ class _ReportPublicState extends State<ReportPublic> {
                       : null,
                 ),
               ),
+              _dangerCard(scheme),
               _section(context.l10n.stepVisibility, null, _visibilityPicker()),
               const SizedBox(height: AppSpacing.sm),
               AppButton(
@@ -490,6 +495,39 @@ class _ReportPublicState extends State<ReportPublic> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Danger immédiat : alerte la commune, mais ne remplace pas les secours.
+  Widget _dangerCard(ColorScheme scheme) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            SwitchListTile(
+              value: _danger,
+              onChanged: (value) => setState(() => _danger = value),
+              title: Text(context.l10n.dangerTitle),
+              subtitle: Text(context.l10n.dangerSubtitle),
+            ),
+            if (_danger)
+              Container(
+                width: double.infinity,
+                color: scheme.errorContainer,
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  context.l10n.dangerEmergency,
+                  style: TextStyle(
+                    color: scheme.onErrorContainer,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

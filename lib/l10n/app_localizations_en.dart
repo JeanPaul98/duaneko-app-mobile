@@ -470,6 +470,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addPhotoOptional => 'Add a photo (optional)';
 
   @override
+  String get dangerTitle => 'Immediate danger';
+
+  @override
+  String get dangerSubtitle => 'Someone could get hurt if nothing is done.';
+
+  @override
+  String get dangerEmergency =>
+      'Is a life at risk? Call the emergency services first. This report does not alert them.';
+
+  @override
   String get statusPending => 'Pending';
 
   @override

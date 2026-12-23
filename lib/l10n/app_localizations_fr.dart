@@ -479,6 +479,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addPhotoOptional => 'Ajouter une photo (facultatif)';
 
   @override
+  String get dangerTitle => 'Danger immédiat';
+
+  @override
+  String get dangerSubtitle =>
+      'Quelqu’un pourrait être blessé si rien n’est fait.';
+
+  @override
+  String get dangerEmergency =>
+      'Une vie est en danger ? Appelez d’abord les services d’urgence. Ce signalement ne les prévient pas.';
+
+  @override
   String get statusPending => 'En attente';
 
   @override

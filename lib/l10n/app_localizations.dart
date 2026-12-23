@@ -968,6 +968,24 @@ abstract class AppLocalizations {
   /// **'Ajouter une photo (facultatif)'**
   String get addPhotoOptional;
 
+  /// No description provided for @dangerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Danger immédiat'**
+  String get dangerTitle;
+
+  /// No description provided for @dangerSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quelqu’un pourrait être blessé si rien n’est fait.'**
+  String get dangerSubtitle;
+
+  /// No description provided for @dangerEmergency.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une vie est en danger ? Appelez d’abord les services d’urgence. Ce signalement ne les prévient pas.'**
+  String get dangerEmergency;
+
   /// No description provided for @statusPending.
   ///
   /// In fr, this message translates to:
