@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../l10n/l10n.dart';
 
 import '../theme/app_theme.dart';
 import 'app_widgets.dart';
@@ -21,13 +22,9 @@ class PhoneNumberController {
 
 class PhoneNumberField extends StatefulWidget {
   final PhoneNumberController controller;
-  final String label;
+  final String? label;
 
-  const PhoneNumberField({
-    super.key,
-    required this.controller,
-    this.label = 'Téléphone',
-  });
+  const PhoneNumberField({super.key, required this.controller, this.label});
 
   @override
   State<PhoneNumberField> createState() => _PhoneNumberFieldState();
@@ -67,7 +64,7 @@ class _PhoneNumberFieldState extends State<PhoneNumberField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FieldLabel(widget.label),
+        FieldLabel(widget.label ?? context.l10n.phone),
         const SizedBox(height: 8),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,10 +116,10 @@ class _PhoneNumberFieldState extends State<PhoneNumberField> {
                 validator: (value) {
                   final digits = (value ?? '').replaceFirst(RegExp(r'^0+'), '');
                   if (digits.isEmpty) {
-                    return 'Champ obligatoire';
+                    return context.l10n.requiredField;
                   }
                   if (digits.length < 6 || digits.length > 12) {
-                    return 'Numéro invalide';
+                    return context.l10n.invalidPhone;
                   }
                   return null;
                 },
@@ -210,9 +207,9 @@ class _CountryPickerSheetState extends State<CountryPickerSheet> {
               MediaQuery.of(context).viewInsets.bottom > 0 ? 8 : 0,
             ),
             child: TextField(
-              decoration: const InputDecoration(
-                hintText: 'Rechercher un pays ou un indicatif',
-                prefixIcon: Icon(Icons.search_rounded),
+              decoration: InputDecoration(
+                hintText: context.l10n.searchCountry,
+                prefixIcon: const Icon(Icons.search_rounded),
               ),
               onChanged: (value) => setState(() => query = value),
             ),
@@ -224,15 +221,15 @@ class _CountryPickerSheetState extends State<CountryPickerSheet> {
               ),
               children: [
                 if (suggested.isNotEmpty) ...[
-                  _header('Suggestions'),
+                  _header(context.l10n.suggestions),
                   ...suggested.map(_tile),
-                  _header('Tous les pays'),
+                  _header(context.l10n.allCountries),
                 ],
                 ...others.map(_tile),
                 if (suggested.isEmpty && others.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Center(child: Text('Aucun pays trouvé')),
+                  Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Center(child: Text(context.l10n.noCountryFound)),
                   ),
               ],
             ),

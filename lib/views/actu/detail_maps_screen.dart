@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import '../../l10n/l10n.dart';
 
 class DetailMapsScreen extends StatelessWidget {
   const DetailMapsScreen({super.key, required this.report});
@@ -21,10 +22,8 @@ class DetailMapsScreen extends StatelessWidget {
 
     if (latitude == null || longitude == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Carte')),
-        body: const Center(
-          child: Text('Position non disponible pour ce signalement.'),
-        ),
+        appBar: AppBar(title: Text(context.l10n.mapTitle)),
+        body: Center(child: Text(context.l10n.positionUnavailable)),
       );
     }
 

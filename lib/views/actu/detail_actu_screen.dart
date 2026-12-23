@@ -2,10 +2,12 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geocoding/geocoding.dart';
+import '../../l10n/l10n.dart';
 
 import '../../constants/endpoints.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_widgets.dart';
+import '../../widgets/status_timeline.dart';
 import 'detail_maps_screen.dart';
 
 class DetailActuScreen extends StatefulWidget {
@@ -164,7 +166,11 @@ class _DetailActuScreenState extends State<DetailActuScreen> {
                       StatusBadge((report['status'] ?? '').toString()),
                       const SizedBox(height: 12),
                       Text(
-                        reportTypeLabel(report['type']?.toString()),
+                        reportTypeLabel(
+                          context,
+                          report['type']?.toString(),
+                          label: report['category_label']?.toString(),
+                        ),
                         style: theme.textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.8,
@@ -195,7 +201,7 @@ class _DetailActuScreenState extends State<DetailActuScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Description',
+                                context.l10n.stepDescription,
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w700,
                                   color: scheme.onSurfaceVariant,
@@ -204,7 +210,7 @@ class _DetailActuScreenState extends State<DetailActuScreen> {
                               const SizedBox(height: 8),
                               Text(
                                 description.isEmpty
-                                    ? 'Aucune description'
+                                    ? context.l10n.noDescription
                                     : description,
                                 style: theme.textTheme.bodyLarge?.copyWith(
                                   height: 1.5,
@@ -215,8 +221,12 @@ class _DetailActuScreenState extends State<DetailActuScreen> {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.lg),
+                      if (report['id'] is int) ...[
+                        StatusTimeline(reportId: report['id'] as int),
+                        const SizedBox(height: AppSpacing.lg),
+                      ],
                       AppButton(
-                        label: 'Voir sur la carte',
+                        label: context.l10n.seeOnMap,
                         icon: Icons.map_outlined,
                         onPressed: hasPosition
                             ? () => Navigator.push(

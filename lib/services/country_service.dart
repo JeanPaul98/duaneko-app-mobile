@@ -7,8 +7,11 @@ import 'api_client.dart';
 class CountryService {
   CountryService._();
 
-  static const Country defaultCountry =
-      Country(name: 'Togo', isoCode: 'TG', phoneCode: '+228');
+  static const Country defaultCountry = Country(
+    name: 'Togo',
+    isoCode: 'TG',
+    phoneCode: '+228',
+  );
 
   static List<Country>? _suggested;
 
@@ -28,8 +31,10 @@ class CountryService {
     if (_suggested != null) return _suggested!;
 
     try {
-      final res = await ApiClient.dio
-          .get('/countries', options: Options(extra: {'auth': false}));
+      final res = await ApiClient.dio.get(
+        '/countries',
+        options: Options(extra: {'auth': false}),
+      );
       return _suggested = (res.data['countries'] as List)
           .map((json) => Country.fromJson(json as Map<String, dynamic>))
           .toList();

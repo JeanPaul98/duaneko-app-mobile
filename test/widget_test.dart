@@ -1,30 +1,38 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:duaneko_2/l10n/l10n.dart';
+import 'package:duaneko_2/widgets/app_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:duaneko_2/main.dart';
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(MyApp());
+  Future<void> pumpBadge(WidgetTester tester, String status) =>
+      tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: StatusBadge(status)),
+        ),
+      );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('le badge traduit chaque statut renvoyé par l\'API', (
+    tester,
+  ) async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('fr'));
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    for (final (status, label) in [
+      ('pending', l10n.statusPending),
+      ('in_progress', l10n.statusInProgress),
+      ('done', l10n.statusDone),
+      ('received', l10n.statusReceived),
+      ('to_qualify', l10n.statusToQualify),
+      ('assigned', l10n.statusAssigned),
+      ('resolved', l10n.statusDone),
+      ('closed', l10n.statusClosed),
+      ('rejected', l10n.statusRejected),
+    ]) {
+      await pumpBadge(tester, status);
+      await tester.pump();
+      expect(find.text(label), findsOneWidget, reason: status);
+    }
   });
 }

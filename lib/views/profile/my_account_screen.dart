@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/l10n.dart';
 
 import '../../theme/app_theme.dart';
 
@@ -13,7 +14,7 @@ class MyAccountScreen extends StatelessWidget {
         '${userInfo['first_name'] ?? ''} ${userInfo['last_name'] ?? ''}'.trim();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Mon compte')),
+      appBar: AppBar(title: Text(context.l10n.myAccount)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.page,
@@ -28,13 +29,13 @@ class MyAccountScreen extends StatelessWidget {
               children: [
                 _InfoRow(
                   icon: Icons.person_outline_rounded,
-                  label: 'Nom complet',
+                  label: context.l10n.fullName,
                   value: fullName.isEmpty ? '—' : fullName,
                 ),
                 const Divider(indent: 68),
                 _InfoRow(
                   icon: Icons.phone_outlined,
-                  label: 'Téléphone',
+                  label: context.l10n.phone,
                   value: '${userInfo['phone_number'] ?? '—'}',
                 ),
               ],

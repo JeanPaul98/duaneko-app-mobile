@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import '../../l10n/l10n.dart';
 
 import '../../theme/app_theme.dart';
 import '../../widgets/app_widgets.dart';
+import '../../widgets/language_sheet.dart';
 import 'sign_in_or_up.dart';
 
 const _lightStatusBar = SystemUiOverlayStyle(
@@ -15,27 +17,19 @@ const _lightStatusBar = SystemUiOverlayStyle(
 
 class _Slide {
   final String image;
-  final String title;
-  final String text;
+  final String Function(AppLocalizations) title;
+  final String Function(AppLocalizations) text;
   const _Slide(this.image, this.title, this.text);
 }
 
-const _slides = <_Slide>[
+final _slides = <_Slide>[
   _Slide(
     'assets/images/imagepoubeille.jpg',
-    'Signalez les zones polluées de votre ville',
-    "Partagez en quelques secondes la photo d'un dépôt sauvage ou d'un caniveau bouché, avec sa position.",
+    (l) => l.slide1Title,
+    (l) => l.slide1Text,
   ),
-  _Slide(
-    'assets/images/ordure.png',
-    'Participez aux actions de nettoyage',
-    'Recevez des notifications pour rejoindre les opérations de nettoyage près de chez vous.',
-  ),
-  _Slide(
-    'assets/images/Winner.png',
-    'Gagnez des récompenses',
-    'Respectez les consignes de tri et soyez récompensé pour votre engagement citoyen.',
-  ),
+  _Slide('assets/images/ordure.png', (l) => l.slide2Title, (l) => l.slide2Text),
+  _Slide('assets/images/Winner.png', (l) => l.slide3Title, (l) => l.slide3Text),
 ];
 
 /// Présentation de l'application en trois écrans, avec indicateur de progression.
@@ -146,7 +140,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                _slides[_page].title,
+                                _slides[_page].title(context.l10n),
                                 style: theme.textTheme.headlineSmall?.copyWith(
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: -0.5,
@@ -155,7 +149,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                _slides[_page].text,
+                                _slides[_page].text(context.l10n),
                                 style: theme.textTheme.bodyLarge?.copyWith(
                                   color: scheme.onSurfaceVariant,
                                   height: 1.5,
@@ -172,13 +166,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         if (!_isLast) ...[
                           TextButton(
                             onPressed: _start,
-                            child: const Text('Passer'),
+                            child: Text(context.l10n.skip),
                           ),
                           const Spacer(),
                           SizedBox(
                             width: 168,
                             child: AppButton(
-                              label: 'Suivant',
+                              label: context.l10n.next,
                               icon: Icons.arrow_forward_rounded,
                               onPressed: _next,
                             ),
@@ -186,7 +180,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ] else
                           Expanded(
                             child: AppButton(
-                              label: 'Commencer',
+                              label: context.l10n.getStarted,
                               icon: Icons.arrow_forward_rounded,
                               onPressed: _next,
                             ),
@@ -238,13 +232,32 @@ class _SlideImage extends StatelessWidget {
             ],
           ),
         ),
-        const SafeArea(
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: Padding(
-              padding: EdgeInsets.all(AppSpacing.page),
-              child: AppLogo(size: 52),
-            ),
+        SafeArea(
+          child: Stack(
+            children: [
+              const Align(
+                alignment: Alignment.topCenter,
+                child: Padding(
+                  padding: EdgeInsets.all(AppSpacing.page),
+                  child: AppLogo(size: 52),
+                ),
+              ),
+              Align(
+                alignment: Alignment.topRight,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: IconButton.filled(
+                    tooltip: context.l10n.language,
+                    onPressed: () => showLanguageSheet(context),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.black.withValues(alpha: 0.45),
+                      foregroundColor: Colors.white,
+                    ),
+                    icon: const Icon(Icons.language_rounded),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ],

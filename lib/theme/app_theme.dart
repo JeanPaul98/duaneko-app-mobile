@@ -30,27 +30,28 @@ class AppTheme {
   AppTheme._();
 
   static ThemeData get light => _build(
-        lightColorScheme.copyWith(
-          surface: Colors.white,
-          surfaceContainerHighest: const Color(0xFFF1F4EF),
-          outlineVariant: const Color(0xFFE4E9E2),
-        ),
-        scaffold: const Color(0xFFF6F8F5),
-      );
+    lightColorScheme.copyWith(
+      surface: Colors.white,
+      surfaceContainerHighest: const Color(0xFFF1F4EF),
+      outlineVariant: const Color(0xFFE4E9E2),
+    ),
+    scaffold: const Color(0xFFF6F8F5),
+  );
 
   static ThemeData get dark => _build(
-        darkColorScheme.copyWith(
-          surface: const Color(0xFF171A17),
-          surfaceContainerHighest: const Color(0xFF222722),
-          outlineVariant: const Color(0xFF2C312C),
-        ),
-        scaffold: const Color(0xFF0E110E),
-      );
+    darkColorScheme.copyWith(
+      surface: const Color(0xFF171A17),
+      surfaceContainerHighest: const Color(0xFF222722),
+      outlineVariant: const Color(0xFF2C312C),
+    ),
+    scaffold: const Color(0xFF0E110E),
+  );
 
   static ThemeData _build(ColorScheme scheme, {required Color scaffold}) {
     final base = ThemeData(brightness: scheme.brightness, useMaterial3: true);
-    final textTheme = GoogleFonts.plusJakartaSansTextTheme(base.textTheme)
-        .apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface);
+    final textTheme = GoogleFonts.plusJakartaSansTextTheme(
+      base.textTheme,
+    ).apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface);
 
     OutlineInputBorder border(Color color, [double width = 1]) =>
         OutlineInputBorder(
@@ -70,8 +71,10 @@ class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         foregroundColor: scheme.onSurface,
-        titleTextStyle: textTheme.titleLarge
-            ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3),
+        titleTextStyle: textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.3,
+        ),
       ),
       cardTheme: CardThemeData(
         color: scheme.surface,
@@ -86,10 +89,13 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: scheme.surface,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        hintStyle:
-            TextStyle(color: scheme.onSurfaceVariant.withValues(alpha: 0.6)),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
+        hintStyle: TextStyle(
+          color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
+        ),
         prefixIconColor: scheme.onSurfaceVariant,
         suffixIconColor: scheme.onSurfaceVariant,
         border: border(scheme.outlineVariant),
@@ -104,9 +110,12 @@ class AppTheme {
           minimumSize: const Size.fromHeight(56),
           elevation: 0,
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md)),
-          textStyle: textTheme.titleSmall
-              ?.copyWith(fontWeight: FontWeight.w700, fontSize: 16),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          textStyle: textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            fontSize: 16,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -115,16 +124,20 @@ class AppTheme {
           foregroundColor: scheme.onSurface,
           side: BorderSide(color: scheme.outlineVariant),
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md)),
-          textStyle: textTheme.titleSmall
-              ?.copyWith(fontWeight: FontWeight.w700, fontSize: 16),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          textStyle: textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            fontSize: 16,
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: scheme.primary,
-          textStyle:
-              textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          textStyle: textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -141,11 +154,13 @@ class AppTheme {
             color: selected ? scheme.primary : scheme.onSurfaceVariant,
           );
         }),
-        iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
-              color: states.contains(WidgetState.selected)
-                  ? scheme.primary
-                  : scheme.onSurfaceVariant,
-            )),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? scheme.primary
+                : scheme.onSurfaceVariant,
+          ),
+        ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: scheme.surface,
@@ -159,17 +174,22 @@ class AppTheme {
         backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.lg)),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+        ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: scheme.inverseSurface,
         contentTextStyle: TextStyle(color: scheme.onInverseSurface),
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md)),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
       ),
       dividerTheme: DividerThemeData(
-          color: scheme.outlineVariant, thickness: 1, space: 1),
+        color: scheme.outlineVariant,
+        thickness: 1,
+        space: 1,
+      ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: scheme.primary),
     );
   }

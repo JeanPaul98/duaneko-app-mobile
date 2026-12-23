@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/endpoints.dart';
@@ -19,55 +20,72 @@ class ApiClient {
 
   static Future<String?>? _refreshing;
 
-  static Dio _build() {
-    final dio = Dio(BaseOptions(
+  /// Client séparé pour le rafraîchissement : il ne doit pas repasser par les
+  /// intercepteurs de [dio].
+  @visibleForTesting
+  static final Dio refreshDio = Dio(
+    BaseOptions(
       baseUrl: Endpoints.baseUrl,
       connectTimeout: const Duration(seconds: 15),
       receiveTimeout: const Duration(seconds: 15),
-      sendTimeout: const Duration(seconds: 30),
-      // Sans cet en-tête, Laravel redirige (302) au lieu de renvoyer du JSON.
       headers: {'Accept': 'application/json'},
-    ));
+    ),
+  );
+
+  static Dio _build() {
+    final dio = Dio(
+      BaseOptions(
+        baseUrl: Endpoints.baseUrl,
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 15),
+        sendTimeout: const Duration(seconds: 30),
+        // Sans cet en-tête, Laravel redirige (302) au lieu de renvoyer du JSON.
+        headers: {'Accept': 'application/json'},
+      ),
+    );
 
     // InterceptorsWrapper (et non Queued) : la requête rejouée repasse par
     // onError, ce qui bloquerait une file d'attente. Les refresh concurrents
     // sont mutualisés par _refreshToken().
-    dio.interceptors.add(InterceptorsWrapper(
-      onRequest: (options, handler) async {
-        if (options.extra['auth'] != false &&
-            !options.headers.containsKey('Authorization')) {
-          final token = await getToken();
-          if (token != null && token.isNotEmpty) {
-            options.headers['Authorization'] = 'Bearer $token';
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          if (options.extra['auth'] != false &&
+              !options.headers.containsKey('Authorization')) {
+            final token = await getToken();
+            if (token != null && token.isNotEmpty) {
+              options.headers['Authorization'] = 'Bearer $token';
+            }
           }
-        }
-        handler.next(options);
-      },
-      onError: (error, handler) async {
-        final request = error.requestOptions;
-        final canRetry = error.response?.statusCode == 401 &&
-            request.extra['auth'] != false &&
-            request.extra['retried'] != true &&
-            request.path != '/auth/refresh';
+          handler.next(options);
+        },
+        onError: (error, handler) async {
+          final request = error.requestOptions;
+          final canRetry =
+              error.response?.statusCode == 401 &&
+              request.extra['auth'] != false &&
+              request.extra['retried'] != true &&
+              request.path != '/auth/refresh';
 
-        if (!canRetry) {
-          return handler.next(error);
-        }
+          if (!canRetry) {
+            return handler.next(error);
+          }
 
-        final newToken = await _refreshToken();
-        if (newToken == null) {
-          return handler.next(error);
-        }
+          final newToken = await _refreshToken();
+          if (newToken == null) {
+            return handler.next(error);
+          }
 
-        request.headers['Authorization'] = 'Bearer $newToken';
-        request.extra['retried'] = true;
-        try {
-          handler.resolve(await dio.fetch(request));
-        } on DioException catch (e) {
-          handler.next(e);
-        }
-      },
-    ));
+          request.headers['Authorization'] = 'Bearer $newToken';
+          request.extra['retried'] = true;
+          try {
+            handler.resolve(await dio.fetch(request));
+          } on DioException catch (e) {
+            handler.next(e);
+          }
+        },
+      ),
+    );
 
     return dio;
   }
@@ -98,13 +116,10 @@ class ApiClient {
     if (oldToken == null || oldToken.isEmpty) return null;
 
     try {
-      final response = await Dio(BaseOptions(
-        baseUrl: Endpoints.baseUrl,
-        headers: {
-          'Accept': 'application/json',
-          'Authorization': 'Bearer $oldToken',
-        },
-      )).post('/auth/refresh');
+      final response = await refreshDio.post(
+        '/auth/refresh',
+        options: Options(headers: {'Authorization': 'Bearer $oldToken'}),
+      );
 
       final newToken = response.data['access_token'] as String?;
       if (newToken == null) {
@@ -113,8 +128,11 @@ class ApiClient {
       }
       await saveToken(newToken);
       return newToken;
-    } on DioException {
-      await clearToken();
+    } on DioException catch (e) {
+      // Seul un refus du serveur met fin à la session. Une coupure réseau ou
+      // une erreur 5xx ne doit pas déconnecter l'utilisateur.
+      final status = e.response?.statusCode;
+      if (status == 401 || status == 403) await clearToken();
       return null;
     }
   }

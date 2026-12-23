@@ -3,9 +3,12 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../l10n/l10n.dart';
 
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
+import '../widgets/language_sheet.dart';
+import '../widgets/theme_sheet.dart';
 import 'authentification/sign_in_screen.dart';
 import 'profile/statistiques_screen.dart';
 
@@ -32,6 +35,7 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   Future<void> getUserConnect() async {
+    final wasLoggedIn = (await ApiClient.getToken() ?? '').isNotEmpty;
     try {
       Response response = await ApiClient.dio.get('/auth/me');
 
@@ -41,7 +45,15 @@ class _SettingScreenState extends State<SettingScreen> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_cacheKey, jsonEncode(user));
     } on DioException catch (e) {
-      debugPrint('Erreur /auth/me: ${e.response?.statusCode}');
+      final status = e.response?.statusCode;
+      debugPrint('Erreur /auth/me: $status');
+
+      // Session refusée par le serveur (expirée ou compte désactivé). Un
+      // visiteur sans compte reçoit aussi un 401, mais reste sur l'accueil.
+      final refused =
+          status == 403 ||
+          (status == 401 && (await ApiClient.getToken() ?? '').isEmpty);
+      if (wasLoggedIn && refused) await _endSession();
     }
   }
 
@@ -55,7 +67,7 @@ class _SettingScreenState extends State<SettingScreen> {
   String get _fullName {
     final name =
         '${userInfo['first_name'] ?? ''} ${userInfo['last_name'] ?? ''}'.trim();
-    return name.isEmpty ? 'Invité' : name;
+    return name.isEmpty ? context.l10n.guest : name;
   }
 
   String get _initials {
@@ -68,7 +80,12 @@ class _SettingScreenState extends State<SettingScreen> {
 
   Future<void> _logout() async {
     await ApiClient.logout();
-    (await SharedPreferences.getInstance()).remove(_cacheKey);
+    await _endSession();
+  }
+
+  Future<void> _endSession() async {
+    await ApiClient.clearToken();
+    await (await SharedPreferences.getInstance()).remove(_cacheKey);
     if (!mounted) return;
     Navigator.pushAndRemoveUntil(
       context,
@@ -94,7 +111,7 @@ class _SettingScreenState extends State<SettingScreen> {
           ),
           children: [
             Text(
-              'Profil',
+              context.l10n.profileTitle,
               style: theme.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.8,
@@ -178,8 +195,20 @@ class _SettingScreenState extends State<SettingScreen> {
               child: Column(
                 children: [
                   ProfileMenu(
+                    icon: Icons.language_rounded,
+                    text: context.l10n.language,
+                    press: () => showLanguageSheet(context),
+                  ),
+                  const Divider(indent: 68),
+                  ProfileMenu(
+                    icon: Icons.brightness_6_rounded,
+                    text: context.l10n.theme,
+                    press: () => showThemeSheet(context),
+                  ),
+                  const Divider(indent: 68),
+                  ProfileMenu(
                     icon: Icons.bar_chart_rounded,
-                    text: 'Statistiques',
+                    text: context.l10n.statistics,
                     press: () => Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -190,7 +219,7 @@ class _SettingScreenState extends State<SettingScreen> {
                   const Divider(indent: 68),
                   ProfileMenu(
                     icon: Icons.swap_horiz_rounded,
-                    text: 'Changer de compte',
+                    text: context.l10n.switchAccount,
                     press: () => Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -206,7 +235,7 @@ class _SettingScreenState extends State<SettingScreen> {
               clipBehavior: Clip.antiAlias,
               child: ProfileMenu(
                 icon: Icons.logout_rounded,
-                text: 'Déconnexion',
+                text: context.l10n.logout,
                 destructive: true,
                 press: _logout,
               ),
