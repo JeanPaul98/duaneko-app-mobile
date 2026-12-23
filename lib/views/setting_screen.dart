@@ -11,6 +11,7 @@ import '../widgets/language_sheet.dart';
 import '../widgets/theme_sheet.dart';
 import 'authentification/sign_in_screen.dart';
 import 'profile/email_screen.dart';
+import 'profile/notification_screen.dart';
 import 'profile/statistiques_screen.dart';
 
 class SettingScreen extends StatefulWidget {
@@ -22,6 +23,7 @@ class SettingScreen extends StatefulWidget {
 
 class _SettingScreenState extends State<SettingScreen> {
   Map<String, dynamic> userInfo = <String, dynamic>{};
+  int _unread = 0;
 
   static const _cacheKey = 'user_info_cache';
 
@@ -41,11 +43,15 @@ class _SettingScreenState extends State<SettingScreen> {
       Response response = await ApiClient.dio.get('/auth/me');
 
       if (!mounted) return;
-      final user = response.data['user'] as Map<String, dynamic>;
+      final user = {
+        ...response.data['user'] as Map<String, dynamic>,
+        'channels': response.data['channels'],
+      };
       setState(() => userInfo = user);
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_cacheKey, jsonEncode(user));
       await _syncLanguage(user);
+      await _loadUnread();
     } on DioException catch (e) {
       final status = e.response?.statusCode;
       debugPrint('Erreur /auth/me: $status');
@@ -71,20 +77,47 @@ class _SettingScreenState extends State<SettingScreen> {
     }
   }
 
-  Future<void> _setNotifyEmail(bool value) async {
-    setState(() => userInfo = {...userInfo, 'notify_email': value});
+  Future<void> _setPreference(String key, bool value) async {
+    setState(() => userInfo = {...userInfo, key: value});
     try {
-      await ApiClient.dio.put('/auth/me', data: {'notify_email': value});
+      await ApiClient.dio.put('/auth/me', data: {key: value});
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_cacheKey, jsonEncode(userInfo));
     } on DioException {
       if (!mounted) return;
       // Non enregistré : on revient à l'état réel.
-      setState(() => userInfo = {...userInfo, 'notify_email': !value});
+      setState(() => userInfo = {...userInfo, key: !value});
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(context.l10n.serverUnreachable)));
     }
+  }
+
+  Future<void> _loadUnread() async {
+    try {
+      final response = await ApiClient.dio.get('/auth/notifications');
+      final unread = response.data['unread'];
+      if (mounted && unread is int) setState(() => _unread = unread);
+    } on DioException catch (e) {
+      debugPrint('Notifications non chargées: ${e.response?.statusCode}');
+    }
+  }
+
+  /// Interrupteur visible seulement si le serveur sait utiliser ce canal.
+  List<Widget> _channel(String channel, String label) {
+    final channels = userInfo['channels'];
+    final value = userInfo['notify_$channel'];
+    if (channels is! Map || channels[channel] != true || value is! bool) {
+      return const [];
+    }
+    return [
+      SwitchListTile(
+        value: value,
+        onChanged: (v) => _setPreference('notify_$channel', v),
+        title: Text(label),
+      ),
+      const Divider(indent: 68),
+    ];
   }
 
   @override
@@ -265,13 +298,30 @@ class _SettingScreenState extends State<SettingScreen> {
                     if (emailVerified) ...[
                       SwitchListTile(
                         value: notify,
-                        onChanged: _setNotifyEmail,
+                        onChanged: (v) => _setPreference('notify_email', v),
                         title: Text(context.l10n.emailUpdates),
                         subtitle: Text(email, overflow: TextOverflow.ellipsis),
                       ),
                       const Divider(indent: 68),
                     ],
                   ],
+                  ..._channel('push', context.l10n.pushUpdates),
+                  ..._channel('sms', context.l10n.smsUpdates),
+                  ProfileMenu(
+                    icon: Icons.notifications_none_rounded,
+                    text: context.l10n.notificationsTitle,
+                    badge: _unread,
+                    press: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const NotificationScreen(),
+                        ),
+                      );
+                      await _loadUnread();
+                    },
+                  ),
+                  const Divider(indent: 68),
                   ProfileMenu(
                     icon: Icons.bar_chart_rounded,
                     text: context.l10n.statistics,
@@ -320,12 +370,16 @@ class ProfileMenu extends StatelessWidget {
     required this.icon,
     required this.press,
     this.destructive = false,
+    this.badge = 0,
   });
 
   final String text;
   final IconData icon;
   final VoidCallback press;
   final bool destructive;
+
+  /// Nombre affiché à droite, caché à zéro.
+  final int badge;
 
   @override
   Widget build(BuildContext context) {
@@ -358,6 +412,7 @@ class ProfileMenu extends StatelessWidget {
                 ),
               ),
             ),
+            if (badge > 0) Badge(label: Text(badge > 99 ? '99+' : '$badge')),
             if (!destructive)
               Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
           ],

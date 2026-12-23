@@ -579,8 +579,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noNotifications => 'No notifications';
 
   @override
-  String get notificationsHint =>
-      'You\'ll be notified here of clean-up actions near you.';
+  String get notificationsHint => 'Updates on your reports will appear here.';
+
+  @override
+  String get notificationsGuest => 'Sign in to follow your reports here.';
+
+  @override
+  String get pushUpdates => 'Notifications on this phone';
+
+  @override
+  String get smsUpdates => 'Text message when a report gets its answer';
 
   @override
   String get theme => 'Theme';

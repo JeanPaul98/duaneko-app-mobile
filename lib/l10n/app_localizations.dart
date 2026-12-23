@@ -1175,8 +1175,26 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsHint.
   ///
   /// In fr, this message translates to:
-  /// **'Vous serez prévenu ici des actions de nettoyage près de chez vous.'**
+  /// **'Les avancées de vos signalements apparaîtront ici.'**
   String get notificationsHint;
+
+  /// No description provided for @notificationsGuest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour suivre vos signalements ici.'**
+  String get notificationsGuest;
+
+  /// No description provided for @pushUpdates.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications sur ce téléphone'**
+  String get pushUpdates;
+
+  /// No description provided for @smsUpdates.
+  ///
+  /// In fr, this message translates to:
+  /// **'SMS quand un signalement reçoit sa réponse'**
+  String get smsUpdates;
 
   /// No description provided for @theme.
   ///

@@ -590,7 +590,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notificationsHint =>
-      'Vous serez prévenu ici des actions de nettoyage près de chez vous.';
+      'Les avancées de vos signalements apparaîtront ici.';
+
+  @override
+  String get notificationsGuest =>
+      'Connectez-vous pour suivre vos signalements ici.';
+
+  @override
+  String get pushUpdates => 'Notifications sur ce téléphone';
+
+  @override
+  String get smsUpdates => 'SMS quand un signalement reçoit sa réponse';
 
   @override
   String get theme => 'Thème';
