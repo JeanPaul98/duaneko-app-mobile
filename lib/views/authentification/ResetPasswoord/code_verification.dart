@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../l10n/l10n.dart';
 
-import '../../../constants/endpoints.dart';
+import '../../../services/api_client.dart';
 import '../../../widgets/app_widgets.dart';
 import 'reset_password_screen.dart';
 
 class CodeVerification extends StatefulWidget {
-  const CodeVerification({super.key});
+  const CodeVerification({super.key, required this.email});
+
+  final String email;
 
   @override
   State<CodeVerification> createState() => _CodeVerificationState();
@@ -31,10 +33,11 @@ class _CodeVerificationState extends State<CodeVerification> {
     setState(() => _loading = true);
 
     try {
-      final response = await Dio().post(
-        '${Endpoints.baseUrl}/password/code/check',
-        data: {'code': _codeController.text.trim()},
+      final response = await ApiClient.dio.post(
+        '/password/code/check',
+        data: {'email': widget.email, 'code': _codeController.text.trim()},
         options: Options(
+          extra: {'auth': false},
           followRedirects: false,
           validateStatus: (status) => true,
           headers: {
@@ -49,15 +52,19 @@ class _CodeVerificationState extends State<CodeVerification> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) =>
-                ResetPasswordScreen(code: _codeController.text.trim()),
+            builder: (context) => ResetPasswordScreen(
+              email: widget.email,
+              code: _codeController.text.trim(),
+            ),
           ),
         );
       } else {
         showAppDialog(
           context,
           title: context.l10n.invalidCodeTitle,
-          message: context.l10n.invalidCodeMessage,
+          message: response.statusCode == 429
+              ? context.l10n.emailCodeTooMany
+              : context.l10n.emailCodeWrong,
         );
       }
     } on DioException catch (e) {
@@ -87,19 +94,22 @@ class _CodeVerificationState extends State<CodeVerification> {
             children: [
               AppTextField(
                 label: context.l10n.codeLabel,
-                hint: '44673',
+                hint: '446731',
                 controller: _codeController,
                 keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(6),
+                ],
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 8,
                 ),
-                validator: (value) => (value == null || value.trim().isEmpty)
-                    ? context.l10n.requiredField
-                    : null,
+                validator: (value) => (value ?? '').length == 6
+                    ? null
+                    : context.l10n.emailCodeSixDigits,
               ),
               const SizedBox(height: 28),
               AppButton(

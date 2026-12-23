@@ -2,13 +2,18 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../../../l10n/l10n.dart';
 
-import '../../../constants/endpoints.dart';
+import '../../../services/api_client.dart';
 import '../../../widgets/app_widgets.dart';
 import '../sign_in_screen.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
-  const ResetPasswordScreen({super.key, required this.code});
+  const ResetPasswordScreen({
+    super.key,
+    required this.email,
+    required this.code,
+  });
 
+  final String email;
   final String code;
 
   @override
@@ -34,14 +39,16 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     setState(() => _loading = true);
 
     try {
-      final response = await Dio().post(
-        '${Endpoints.baseUrl}/password/reset',
+      final response = await ApiClient.dio.post(
+        '/password/reset',
         data: {
+          'email': widget.email,
           'code': widget.code,
           'password': _passwordController.text,
           'password_confirmation': _passwordController.text,
         },
         options: Options(
+          extra: {'auth': false},
           followRedirects: false,
           validateStatus: (status) => status! < 500,
           headers: {
@@ -100,8 +107,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               AppPasswordField(
                 label: context.l10n.newPasswordTitle,
                 controller: _passwordController,
-                validator: (value) => (value == null || value.isEmpty)
-                    ? context.l10n.requiredField
+                validator: (value) =>
+                    (value ?? '').length < 6 || value!.length > 20
+                    ? context.l10n.errPasswordRange
                     : null,
               ),
               const SizedBox(height: 20),

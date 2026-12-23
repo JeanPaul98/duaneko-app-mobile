@@ -512,18 +512,6 @@ abstract class AppLocalizations {
   /// **'Envoyer le code'**
   String get sendCode;
 
-  /// No description provided for @emailNotFoundTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'E-mail introuvable'**
-  String get emailNotFoundTitle;
-
-  /// No description provided for @emailNotFoundMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Veuillez vérifier l\'écriture de votre e-mail.'**
-  String get emailNotFoundMessage;
-
   /// No description provided for @codeSentTitle.
   ///
   /// In fr, this message translates to:
@@ -533,7 +521,7 @@ abstract class AppLocalizations {
   /// No description provided for @codeSentMessage.
   ///
   /// In fr, this message translates to:
-  /// **'Un code d\'activation vient de vous être envoyé par e-mail.'**
+  /// **'Si un compte utilise cette adresse, un code vient d’y être envoyé. Il est valable 15 minutes. Pensez à regarder dans les indésirables.'**
   String get codeSentMessage;
 
   /// No description provided for @codeTitle.
@@ -559,12 +547,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Code invalide'**
   String get invalidCodeTitle;
-
-  /// No description provided for @invalidCodeMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Veuillez vérifier l\'écriture de votre code.'**
-  String get invalidCodeMessage;
 
   /// No description provided for @newPasswordTitle.
   ///

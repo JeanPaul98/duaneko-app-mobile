@@ -230,18 +230,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sendCode => 'Envoyer le code';
 
   @override
-  String get emailNotFoundTitle => 'E-mail introuvable';
-
-  @override
-  String get emailNotFoundMessage =>
-      'Veuillez vérifier l\'écriture de votre e-mail.';
-
-  @override
   String get codeSentTitle => 'Code envoyé';
 
   @override
   String get codeSentMessage =>
-      'Un code d\'activation vient de vous être envoyé par e-mail.';
+      'Si un compte utilise cette adresse, un code vient d’y être envoyé. Il est valable 15 minutes. Pensez à regarder dans les indésirables.';
 
   @override
   String get codeTitle => 'Code de validation';
@@ -254,10 +247,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get invalidCodeTitle => 'Code invalide';
-
-  @override
-  String get invalidCodeMessage =>
-      'Veuillez vérifier l\'écriture de votre code.';
 
   @override
   String get newPasswordTitle => 'Nouveau mot de passe';
