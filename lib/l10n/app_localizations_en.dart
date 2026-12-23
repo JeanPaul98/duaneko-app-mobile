@@ -480,6 +480,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Is a life at risk? Call the emergency services first. This report does not alert them.';
 
   @override
+  String get emailUpdates => 'Email updates on my reports';
+
+  @override
   String get statusPending => 'Pending';
 
   @override

@@ -490,6 +490,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une vie est en danger ? Appelez d’abord les services d’urgence. Ce signalement ne les prévient pas.';
 
   @override
+  String get emailUpdates => 'Suivi de mes signalements par e-mail';
+
+  @override
   String get statusPending => 'En attente';
 
   @override

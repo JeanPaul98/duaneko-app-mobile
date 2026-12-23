@@ -44,6 +44,7 @@ class _SettingScreenState extends State<SettingScreen> {
       setState(() => userInfo = user);
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_cacheKey, jsonEncode(user));
+      await _syncLanguage(user);
     } on DioException catch (e) {
       final status = e.response?.statusCode;
       debugPrint('Erreur /auth/me: $status');
@@ -54,6 +55,34 @@ class _SettingScreenState extends State<SettingScreen> {
           status == 403 ||
           (status == 401 && (await ApiClient.getToken() ?? '').isEmpty);
       if (wasLoggedIn && refused) await _endSession();
+    }
+  }
+
+  /// Les e-mails suivent la langue choisie dans l'application.
+  Future<void> _syncLanguage(Map<String, dynamic> user) async {
+    if (!mounted || user['locale'] == null) return;
+    final language = Localizations.localeOf(context).languageCode;
+    if (user['locale'] == language) return;
+    try {
+      await ApiClient.dio.put('/auth/me', data: {'locale': language});
+    } on DioException catch (e) {
+      debugPrint('Langue non enregistrée: ${e.response?.statusCode}');
+    }
+  }
+
+  Future<void> _setNotifyEmail(bool value) async {
+    setState(() => userInfo = {...userInfo, 'notify_email': value});
+    try {
+      await ApiClient.dio.put('/auth/me', data: {'notify_email': value});
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_cacheKey, jsonEncode(userInfo));
+    } on DioException {
+      if (!mounted) return;
+      // Non enregistré : on revient à l'état réel.
+      setState(() => userInfo = {...userInfo, 'notify_email': !value});
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.serverUnreachable)));
     }
   }
 
@@ -99,6 +128,7 @@ class _SettingScreenState extends State<SettingScreen> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final phone = '${userInfo['phone_number'] ?? ''}';
+    final email = '${userInfo['email'] ?? ''}';
 
     return Scaffold(
       body: SafeArea(
@@ -206,6 +236,18 @@ class _SettingScreenState extends State<SettingScreen> {
                     press: () => showThemeSheet(context),
                   ),
                   const Divider(indent: 68),
+                  // Absent pour un visiteur, un compte sans e-mail ou un
+                  // serveur qui n'a pas encore cette option.
+                  if (userInfo['notify_email'] case final bool notify
+                      when email.isNotEmpty) ...[
+                    SwitchListTile(
+                      value: notify,
+                      onChanged: _setNotifyEmail,
+                      title: Text(context.l10n.emailUpdates),
+                      subtitle: Text(email, overflow: TextOverflow.ellipsis),
+                    ),
+                    const Divider(indent: 68),
+                  ],
                   ProfileMenu(
                     icon: Icons.bar_chart_rounded,
                     text: context.l10n.statistics,

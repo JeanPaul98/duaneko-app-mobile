@@ -170,6 +170,7 @@
   "dangerTitle": "Danger immédiat",
   "dangerSubtitle": "Quelqu’un pourrait être blessé si rien n’est fait.",
   "dangerEmergency": "Une vie est en danger ? Appelez d’abord les services d’urgence. Ce signalement ne les prévient pas.",
+  "emailUpdates": "Suivi de mes signalements par e-mail",
   "statusPending": "En attente",
   "statusInProgress": "En cours",
   "statusDone": "Résolu",

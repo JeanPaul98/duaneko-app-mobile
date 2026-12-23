@@ -986,6 +986,12 @@ abstract class AppLocalizations {
   /// **'Une vie est en danger ? Appelez d’abord les services d’urgence. Ce signalement ne les prévient pas.'**
   String get dangerEmergency;
 
+  /// No description provided for @emailUpdates.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi de mes signalements par e-mail'**
+  String get emailUpdates;
+
   /// No description provided for @statusPending.
   ///
   /// In fr, this message translates to:

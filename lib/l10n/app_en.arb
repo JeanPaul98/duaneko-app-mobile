@@ -170,6 +170,7 @@
   "dangerTitle": "Immediate danger",
   "dangerSubtitle": "Someone could get hurt if nothing is done.",
   "dangerEmergency": "Is a life at risk? Call the emergency services first. This report does not alert them.",
+  "emailUpdates": "Email updates on my reports",
   "statusPending": "Pending",
   "statusInProgress": "In progress",
   "statusDone": "Resolved",
