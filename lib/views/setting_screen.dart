@@ -13,6 +13,7 @@ import 'authentification/sign_in_screen.dart';
 import 'profile/email_screen.dart';
 import 'profile/notification_screen.dart';
 import 'profile/statistiques_screen.dart';
+import 'suggestions/suggestions_screen.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({super.key});
@@ -307,6 +308,17 @@ class _SettingScreenState extends State<SettingScreen> {
                   ],
                   ..._channel('push', context.l10n.pushUpdates),
                   ..._channel('sms', context.l10n.smsUpdates),
+                  ProfileMenu(
+                    icon: Icons.lightbulb_outline_rounded,
+                    text: context.l10n.suggestionsTitle,
+                    press: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const SuggestionsScreen(),
+                      ),
+                    ),
+                  ),
+                  const Divider(indent: 68),
                   ProfileMenu(
                     icon: Icons.notifications_none_rounded,
                     text: context.l10n.notificationsTitle,

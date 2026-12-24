@@ -573,6 +573,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fullName => 'Full name';
 
   @override
+  String get suggestionsMore => 'See more';
+
+  @override
+  String get suggestionsTitle => 'Suggestions';
+
+  @override
+  String get suggestionsEmpty => 'No published suggestion yet.';
+
+  @override
+  String get suggestionsMine => 'My suggestions';
+
+  @override
+  String get suggestionsRules => 'Rules';
+
+  @override
+  String get suggestionNew => 'Suggest an idea';
+
+  @override
+  String get suggestionCommune => 'Municipality';
+
+  @override
+  String get suggestionTheme => 'Topic';
+
+  @override
+  String get suggestionTitle => 'Title';
+
+  @override
+  String get suggestionBody => 'Your idea';
+
+  @override
+  String get suggestionSend => 'Send';
+
+  @override
+  String get suggestionTooShort => 'Please write a few more words.';
+
+  @override
+  String get suggestionSupport => 'Support';
+
+  @override
+  String get suggestionSupported => 'Supported';
+
+  @override
+  String get suggestionResponse => 'Municipality\'s answer';
+
+  @override
+  String get suggestionPending => 'Waiting to be read by the municipality';
+
+  @override
+  String get suggestionPublished => 'Published';
+
+  @override
+  String get suggestionRejected => 'Rejected';
+
+  @override
+  String get suggestionSignIn => 'Sign in and confirm your email to take part.';
+
+  @override
   String get notificationsTitle => 'Notifications';
 
   @override

@@ -1160,6 +1160,120 @@ abstract class AppLocalizations {
   /// **'Nom complet'**
   String get fullName;
 
+  /// No description provided for @suggestionsMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir plus'**
+  String get suggestionsMore;
+
+  /// No description provided for @suggestionsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suggestions'**
+  String get suggestionsTitle;
+
+  /// No description provided for @suggestionsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune suggestion publiée pour le moment.'**
+  String get suggestionsEmpty;
+
+  /// No description provided for @suggestionsMine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes suggestions'**
+  String get suggestionsMine;
+
+  /// No description provided for @suggestionsRules.
+  ///
+  /// In fr, this message translates to:
+  /// **'Règles'**
+  String get suggestionsRules;
+
+  /// No description provided for @suggestionNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposer une idée'**
+  String get suggestionNew;
+
+  /// No description provided for @suggestionCommune.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commune'**
+  String get suggestionCommune;
+
+  /// No description provided for @suggestionTheme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Thème'**
+  String get suggestionTheme;
+
+  /// No description provided for @suggestionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre'**
+  String get suggestionTitle;
+
+  /// No description provided for @suggestionBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre idée'**
+  String get suggestionBody;
+
+  /// No description provided for @suggestionSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get suggestionSend;
+
+  /// No description provided for @suggestionTooShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez quelques mots de plus.'**
+  String get suggestionTooShort;
+
+  /// No description provided for @suggestionSupport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soutenir'**
+  String get suggestionSupport;
+
+  /// No description provided for @suggestionSupported.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soutenue'**
+  String get suggestionSupported;
+
+  /// No description provided for @suggestionResponse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse de la commune'**
+  String get suggestionResponse;
+
+  /// No description provided for @suggestionPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de lecture par la commune'**
+  String get suggestionPending;
+
+  /// No description provided for @suggestionPublished.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publiée'**
+  String get suggestionPublished;
+
+  /// No description provided for @suggestionRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusée'**
+  String get suggestionRejected;
+
+  /// No description provided for @suggestionSignIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous et confirmez votre e-mail pour participer.'**
+  String get suggestionSignIn;
+
   /// No description provided for @notificationsTitle.
   ///
   /// In fr, this message translates to:
