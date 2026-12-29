@@ -10,6 +10,6 @@ class Endpoints {
     //
     // Serveur local : adresse Wi-Fi du PC, à adapter si elle change.
     // Émulateur Android : http://10.0.2.2:8000/api
-    defaultValue: 'http://192.168.88.61:8000/api',
+    defaultValue: 'http://192.168.88.58:8000/api',
   );
 }
